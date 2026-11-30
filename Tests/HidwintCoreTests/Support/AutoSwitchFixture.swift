@@ -27,6 +27,7 @@ final class AutoSwitchFixture {
             NoVowelRule(profiles: profiles),
             UnknownWordRule(spellChecker: spellChecker, profiles: profiles),
             ForeignWordRule(profiles: profiles),
+            CommonWordRule(profiles: profiles),
             ContextRule(),
         ])
         let policy = AutoCorrectionPolicy(guards: [

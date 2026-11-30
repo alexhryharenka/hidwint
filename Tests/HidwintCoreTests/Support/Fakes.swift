@@ -78,9 +78,9 @@ final class InMemorySettingsRepository: SettingsRepository {
 @MainActor
 final class FakeSpellChecker: SpellChecking {
     var words: [Language: Set<String>] = [
-        .english: ["hello", "dog", "it", "the", "jest", "world"],
+        .english: ["hello", "dog", "it", "the", "jest", "world", "in", "on", "to", "so", "no", "a"],
         // macOS's Russian dictionary really accepts гэта.
-        .russian: ["привет", "кот", "не", "мир", "дом", "хата", "ещё", "гэта"],
+        .russian: ["привет", "кот", "не", "на", "по", "мир", "дом", "хата", "ещё", "гэта", "шт", "ф"],
         .polish: ["jest", "nie", "dzień", "tak"],
     ]
 

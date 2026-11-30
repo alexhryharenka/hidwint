@@ -18,7 +18,7 @@ struct GeneralSettingsView: View {
                     Text("Auto-correct while typing")
                     Text(
                         "After a space, a word typed in the wrong layout is retyped and the layout switched. "
-                            + "Press Backspace right away to undo.")
+                            + "Press Shift twice right away to undo.")
                 }
                 Toggle(isOn: boolBinding(\.isDoubleShiftEnabled) { viewModel.setDoubleShiftEnabled($0) }) {
                     Text("Double Shift")

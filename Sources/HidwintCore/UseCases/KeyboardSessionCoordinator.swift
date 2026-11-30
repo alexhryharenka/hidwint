@@ -44,13 +44,17 @@ public final class KeyboardSessionCoordinator {
         let current = settings.load()
         guard current.isEnabled, !isConverting else { return }
 
-        if handleUndo(event) { return }
+        forgetCorrectionUnlessShift(event)
         trackWord(event)
 
         if case .character(_, " ") = event, current.isAutoSwitchEnabled, autoSwitch.execute(bundleID: currentBundleID) {
             onSwitch?()
         }
-        if doubleShift.handle(event, at: time), current.isDoubleShiftEnabled {
+        guard doubleShift.handle(event, at: time) else { return }
+        if autoSwitch.canUndo {
+            // Double Shift right after an automatic correction = "that was wrong, put it back".
+            if autoSwitch.undoLastCorrection() { onSwitch?() }
+        } else if current.isDoubleShiftEnabled {
             Task { await convert() }
         }
     }
@@ -70,16 +74,11 @@ public final class KeyboardSessionCoordinator {
         }
     }
 
-    /// Backspace right after an automatic correction undoes it; any other key keeps it.
-    private func handleUndo(_ event: KeyEvent) -> Bool {
+    /// An automatic correction can be undone only until the next real key press.
+    private func forgetCorrectionUnlessShift(_ event: KeyEvent) {
         switch event {
-        case .backspace where autoSwitch.canUndo:
-            return autoSwitch.undoLastCorrection()
-        case .shift, .otherModifier:
-            return false
-        default:
-            autoSwitch.forgetLastCorrection()
-            return false
+        case .shift, .otherModifier: break
+        default: autoSwitch.forgetLastCorrection()
         }
     }
 

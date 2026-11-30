@@ -39,6 +39,24 @@ enum AutoSwitchUseCaseTests: TestSuite {
             expect(fixture.autoSwitch("yt"))
             expectEqual(fixture.typer.actions.last, .type("не "))
         },
+        TestCase("in typed on the Russian layout (шт, a Russian abbreviation) becomes in") {
+            let fixture = AutoSwitchFixture(current: TestLayouts.russianID)
+            fixture.context.record(.russian, in: "com.apple.TextEdit")
+            expect(fixture.autoSwitch("in"))
+            expectEqual(fixture.typer.actions.last, .type("in "))
+        },
+        TestCase("common English short words typed on Russian: on, to, so, no") {
+            for word in ["on", "to", "so", "no"] {
+                let fixture = AutoSwitchFixture(current: TestLayouts.russianID)
+                expect(fixture.autoSwitch(word), "\(word) should switch")
+            }
+        },
+        TestCase("common Russian short words stay: не, на, по") {
+            for keys in ["yt", "yf", "gj"] {
+                let fixture = AutoSwitchFixture(current: TestLayouts.russianID)
+                expect(!fixture.autoSwitch(keys), "\(keys) should stay Russian")
+            }
+        },
         TestCase("rjn becomes кот") {
             let fixture = AutoSwitchFixture()
             expect(fixture.autoSwitch("rjn"))
@@ -70,11 +88,11 @@ enum AutoSwitchUseCaseTests: TestSuite {
             fixture.secureInput.isSecureInputActive = true
             expect(!fixture.autoSwitch("ghbdtn"))
         },
-        TestCase("Backspace right after a correction restores the word and remembers it") {
+        TestCase("undo restores the word with its space and remembers it") {
             let fixture = AutoSwitchFixture()
             fixture.autoSwitch("ghbdtn")
             expect(fixture.useCase.undoLastCorrection())
-            expectEqual(fixture.typer.actions.suffix(2), [.delete(6), .type("ghbdtn")])
+            expectEqual(fixture.typer.actions.suffix(2), [.delete(7), .type("ghbdtn ")])
             expectEqual(fixture.switcher.selected.last, TestLayouts.abcID)
             expectEqual(fixture.settings.settings.autoSwitchExceptions, ["ghbdtn"])
             expect(!fixture.autoSwitch("ghbdtn"), "an exception must not be corrected again")

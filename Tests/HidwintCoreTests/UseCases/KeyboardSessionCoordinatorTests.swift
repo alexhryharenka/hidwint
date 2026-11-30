@@ -80,12 +80,20 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             await fixture.doubleShift()
             expect(fixture.typer.actions.isEmpty)
         },
-        TestCase("with automatic mode a space fixes the word, Backspace undoes it") {
+        TestCase("with automatic mode a space fixes the word, double Shift undoes it") {
             let fixture = Fixture(settings: AppSettings())
             fixture.type("ghbdtn ")
             expectEqual(fixture.typer.actions, [.delete(7), .type("привет ")])
+            await fixture.doubleShift()
+            expectEqual(fixture.typer.actions.suffix(2), [.delete(7), .type("ghbdtn ")])
+            expectEqual(fixture.settings.settings.autoSwitchExceptions, ["ghbdtn"])
+        },
+        TestCase("Backspace after a correction is just Backspace") {
+            let fixture = Fixture(settings: AppSettings())
+            fixture.type("ghbdtn ")
             fixture.coordinator.handle(.backspace, at: 50)
-            expectEqual(fixture.typer.actions.suffix(2), [.delete(6), .type("ghbdtn")])
+            expectEqual(fixture.typer.actions.count, 2)
+            expect(fixture.settings.settings.autoSwitchExceptions.isEmpty)
         },
         TestCase("the master switch turns everything off") {
             let fixture = Fixture(settings: AppSettings(isEnabled: false))
@@ -104,8 +112,8 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             let fixture = Fixture(settings: AppSettings())
             fixture.type("ghbdtn ")
             fixture.type("a")
-            fixture.coordinator.handle(.backspace, at: 50)
-            expectEqual(fixture.typer.actions.count, 2)
+            await fixture.doubleShift()
+            expect(fixture.settings.settings.autoSwitchExceptions.isEmpty, "not an undo any more")
         },
         TestCase("app switch clears the word and applies the app rule") {
             let rule = AppLayoutRule(

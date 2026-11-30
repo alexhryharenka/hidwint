@@ -7,17 +7,22 @@ public struct LanguageProfile: Sendable, Equatable {
     public var forbiddenLetters: Set<Character>
     /// Signs that text is in this language.
     public var markers: [LanguageMarker]
+    /// Very frequent short words (`in`, `не`, `na`…). Dictionaries accept odd short strings,
+    /// so frequency is what tells `in` from `шт`.
+    public var commonWords: Set<String>
 
     public init(
         language: Language,
         vowels: String,
         forbiddenLetters: String = "",
-        markers: [LanguageMarker] = []
+        markers: [LanguageMarker] = [],
+        commonWords: String = ""
     ) {
         self.language = language
         self.vowels = Set(vowels)
         self.forbiddenLetters = Set(forbiddenLetters)
         self.markers = markers
+        self.commonWords = Set(commonWords.split(separator: " ").map(String.init))
     }
 }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Words automatic mode must never touch. Undoing a correction with Backspace adds the word here.
+/// Words automatic mode must never touch. Undoing a correction with double Shift adds the word here.
 struct ExceptionsSettingsView: View {
     @ObservedObject var viewModel: SettingsViewModel
     @State private var newWord = ""
@@ -15,7 +15,7 @@ struct ExceptionsSettingsView: View {
                     Button("Add") { add() }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             } footer: {
-                Text("Tip: press Backspace right after a wrong correction — the word is added automatically.")
+                Text("Tip: press Shift twice right after a wrong correction — the word is restored and added here.")
                     .foregroundStyle(.secondary)
             }
 

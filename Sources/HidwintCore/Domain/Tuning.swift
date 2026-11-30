@@ -35,6 +35,9 @@ public enum Tuning {
     public static let maxMarkerScore = 1.2
     public static let forbiddenLetterScore = -1.5
     public static let noVowelScore = -0.8
+    /// Words this long or longer must contain a vowel (`шт`, `ghbdtn` don't).
+    public static let noVowelMinLetters = 2
+    public static let commonWordScore = 0.8
     public static let contextScore = 0.3
     /// The word is a known marker word of another language with the same script.
     public static let foreignWordScore = -0.5
@@ -44,7 +47,7 @@ public enum Tuning {
     /// How much better the best other layout must score than the layout the word was typed in.
     public static let autoSwitchMargin = 0.7
     /// Two-letter words need much stronger evidence.
-    public static let shortWordMargin = 1.5
+    public static let shortWordMargin = 0.9
     /// The winning candidate must look like a real word at least this much.
     public static let minWinningScore = 0.4
     public static let minAutoWordLength = 2

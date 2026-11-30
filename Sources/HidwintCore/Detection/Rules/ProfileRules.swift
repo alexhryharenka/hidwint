@@ -42,7 +42,7 @@ public final class NoVowelRule: LanguageScoringRule {
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
         guard let vowels = profiles.profile(for: candidate.language)?.vowels else { return 0 }
         let letters = candidate.normalized.filter(\.isLetter)
-        guard letters.count >= 3 else { return 0 }
+        guard letters.count >= Tuning.noVowelMinLetters else { return 0 }
         return letters.contains(where: vowels.contains) ? 0 : Tuning.noVowelScore
     }
 }
@@ -94,5 +94,20 @@ public final class ForeignWordRule: LanguageScoringRule {
             profiles.profile(for: language)?.markers.contains { $0.kind == .word && $0.matches(word) } ?? false
         }
         return isForeign ? Tuning.foreignWordScore : 0
+    }
+}
+
+/// Very frequent short words of the language get a bonus (`in` beats the Russian abbreviation `шт`).
+@MainActor
+public final class CommonWordRule: LanguageScoringRule {
+    private let profiles: LanguageProfilesProviding
+
+    public init(profiles: LanguageProfilesProviding) {
+        self.profiles = profiles
+    }
+
+    public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
+        let common = profiles.profile(for: candidate.language)?.commonWords ?? []
+        return common.contains(candidate.normalized) ? Tuning.commonWordScore : 0
     }
 }

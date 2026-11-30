@@ -1,5 +1,5 @@
 /// Fixes the word just finished with a space if it was typed in the wrong layout,
-/// and lets the user undo that with an immediate Backspace.
+/// and lets the user undo that with an immediate double Shift.
 @MainActor
 public final class AutoSwitchUseCase {
     private struct Correction {
@@ -72,16 +72,17 @@ public final class AutoSwitchUseCase {
         return true
     }
 
-    /// Backspace right after a correction: the app already removed the space; restore the original word,
+    /// Double Shift right after a correction: restore the original word (keeping the space),
     /// switch back and remember the word as an exception.
     @discardableResult
     public func undoLastCorrection() -> Bool {
         guard let correction = lastCorrection else { return false }
         lastCorrection = nil
 
-        replace(correction.convertedText, with: correction.typedText)
+        let trailing = correction.word.trailing
+        replace(correction.convertedText + trailing, with: correction.typedText + trailing)
         switcher.select(correction.word.layoutID)
-        buffer.replaceLastWord(with: TypedWord(strokes: correction.word.strokes, layoutID: correction.word.layoutID))
+        buffer.replaceLastWord(with: correction.word)
 
         let exception = correction.typedText.lowercased()
         settings.update { settings in
