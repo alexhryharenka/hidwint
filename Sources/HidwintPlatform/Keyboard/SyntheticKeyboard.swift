@@ -18,8 +18,12 @@ public final class SyntheticKeyboard: KeystrokeTyping {
     public func type(_ text: String) {
         for character in text {
             let units = Array(String(character).utf16)
-            postKey(0, down: true, flags: []) { $0.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units) }
-            postKey(0, down: false, flags: []) { $0.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units) }
+            postKey(0, down: true, flags: []) {
+                $0.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+            }
+            postKey(0, down: false, flags: []) {
+                $0.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+            }
         }
     }
 
@@ -29,7 +33,8 @@ public final class SyntheticKeyboard: KeystrokeTyping {
         postKey(keyCode, down: false, flags: flags)
     }
 
-    private func postKey(_ keyCode: CGKeyCode, down: Bool, flags: CGEventFlags, configure: (CGEvent) -> Void = { _ in }) {
+    private func postKey(_ keyCode: CGKeyCode, down: Bool, flags: CGEventFlags, configure: (CGEvent) -> Void = { _ in })
+    {
         guard let event = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: down) else { return }
         event.flags = flags
         configure(event)

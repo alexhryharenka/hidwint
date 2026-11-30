@@ -7,10 +7,11 @@ public struct LayoutConverter: Sendable {
     /// Converts `text` typed in `source` into what the same keys give in `target`.
     /// Characters the source layout cannot produce (digits on both, emoji…) pass through unchanged.
     public func convert(_ text: String, from source: KeyboardLayout, to target: KeyboardLayout) -> String {
-        String(text.map { character in
-            guard let stroke = source.keyStroke(for: character) else { return character }
-            return target.character(for: stroke) ?? character
-        })
+        String(
+            text.map { character in
+                guard let stroke = source.keyStroke(for: character) else { return character }
+                return target.character(for: stroke) ?? character
+            })
     }
 
     /// Renders key strokes in `layout`. Strokes the layout has no character for are skipped.

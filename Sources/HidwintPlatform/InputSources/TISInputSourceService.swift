@@ -43,10 +43,11 @@ public final class TISInputSourceService: KeyboardLayoutProviding, InputSourceSw
     }
 
     private func loadLayouts() -> [KeyboardLayout] {
-        let filter = [
-            kTISPropertyInputSourceType as String: kTISTypeKeyboardLayout as String,
-            kTISPropertyInputSourceIsSelectCapable as String: true,
-        ] as CFDictionary
+        let filter =
+            [
+                kTISPropertyInputSourceType as String: kTISTypeKeyboardLayout as String,
+                kTISPropertyInputSourceIsSelectCapable as String: true,
+            ] as CFDictionary
         guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {
             return []
         }

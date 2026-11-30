@@ -13,11 +13,13 @@ struct AccessibilityStatusView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(isTrusted ? "Accessibility access granted" : "Accessibility access required")
-                Text(isTrusted
-                    ? "Hidwint can see key presses and retype text."
-                    : "Turn on Hidwint in System Settings → Privacy & Security → Accessibility.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    isTrusted
+                        ? "Hidwint can see key presses and retype text."
+                        : "Turn on Hidwint in System Settings → Privacy & Security → Accessibility."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
 
             Spacer()

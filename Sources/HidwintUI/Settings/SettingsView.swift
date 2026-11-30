@@ -14,7 +14,8 @@ struct SettingsView: View {
         .frame(width: 540, height: 420)
         .alert(
             "Hidwint",
-            isPresented: Binding(get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil } }),
+            isPresented: Binding(
+                get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil } }),
             actions: { Button("OK") {} },
             message: { Text(viewModel.errorMessage ?? "") }
         )

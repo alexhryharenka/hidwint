@@ -4,7 +4,9 @@ import HidwintCore
 /// Builds a Core `KeyboardLayout` by asking macOS what every key produces in a given input source.
 struct UCKeyTranslateLayoutBuilder {
     /// Numeric keypad keys duplicate the digit row; skipping them keeps the reverse map unambiguous.
-    private static let keypadKeyCodes: Set<UInt16> = [65, 67, 69, 71, 75, 76, 78, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92]
+    private static let keypadKeyCodes: Set<UInt16> = [
+        65, 67, 69, 71, 75, 76, 78, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92,
+    ]
     private static let keyCodes = (UInt16(0)..<128).filter { !keypadKeyCodes.contains($0) }
 
     func build(id: LayoutID, name: String, from source: TISInputSource) -> KeyboardLayout? {
@@ -26,7 +28,8 @@ struct UCKeyTranslateLayoutBuilder {
         return map.isEmpty ? nil : KeyboardLayout(id: id, name: name, charactersByStroke: map)
     }
 
-    private func translate(_ keyCode: UInt16, isShifted: Bool, in layout: UnsafePointer<UCKeyboardLayout>) -> Character? {
+    private func translate(_ keyCode: UInt16, isShifted: Bool, in layout: UnsafePointer<UCKeyboardLayout>) -> Character?
+    {
         var deadKeyState: UInt32 = 0
         var length = 0
         var buffer = [UniChar](repeating: 0, count: 4)
@@ -43,6 +46,8 @@ struct UCKeyTranslateLayoutBuilder {
     }
 
     private static func isPrintable(_ character: Character) -> Bool {
-        character.unicodeScalars.allSatisfy { $0.value >= 0x20 && $0.value != 0x7F && !(0xF700...0xF8FF).contains($0.value) }
+        character.unicodeScalars.allSatisfy {
+            $0.value >= 0x20 && $0.value != 0x7F && !(0xF700...0xF8FF).contains($0.value)
+        }
     }
 }

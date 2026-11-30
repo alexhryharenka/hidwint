@@ -47,7 +47,8 @@ struct KeyEventDecoder {
     private func typedCharacters(_ event: CGEvent) -> String {
         var length = 0
         var buffer = [UniChar](repeating: 0, count: 4)
-        event.keyboardGetUnicodeString(maxStringLength: buffer.count, actualStringLength: &length, unicodeString: &buffer)
+        event.keyboardGetUnicodeString(
+            maxStringLength: buffer.count, actualStringLength: &length, unicodeString: &buffer)
         return String(utf16CodeUnits: buffer, count: length)
     }
 }

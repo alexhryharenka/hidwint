@@ -64,7 +64,8 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             expect(fixture.typer.actions.isEmpty)
         },
         TestCase("app switch clears the word and applies the app rule") {
-            let rule = AppLayoutRule(bundleID: "com.apple.Terminal", appName: "Terminal", layoutID: TestLayouts.russianID)
+            let rule = AppLayoutRule(
+                bundleID: "com.apple.Terminal", appName: "Terminal", layoutID: TestLayouts.russianID)
             let fixture = Fixture(settings: AppSettings(appRules: [rule]))
             fixture.type("abc")
             fixture.coordinator.handleAppActivated(bundleID: "com.apple.Terminal")

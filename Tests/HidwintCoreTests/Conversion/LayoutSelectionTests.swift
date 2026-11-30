@@ -10,7 +10,8 @@ enum SourceLayoutDetectorTests: TestSuite {
             expectEqual(detector.detect("ghbdtn", among: all, current: nil)?.id, TestLayouts.abcID)
         },
         TestCase("common Cyrillic text prefers the current layout") {
-            expectEqual(detector.detect("дом", among: all, current: TestLayouts.belarusianID)?.id, TestLayouts.belarusianID)
+            expectEqual(
+                detector.detect("дом", among: all, current: TestLayouts.belarusianID)?.id, TestLayouts.belarusianID)
         },
         TestCase("common Cyrillic text falls back to list order") {
             expectEqual(detector.detect("дом", among: all, current: nil)?.id, TestLayouts.russianID)

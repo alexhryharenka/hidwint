@@ -11,7 +11,8 @@ struct AppRulesSettingsView: View {
                 .foregroundStyle(.secondary)
 
             if viewModel.settings.appRules.isEmpty {
-                ContentUnavailableView("No app rules", systemImage: "keyboard", description: Text("Add a running app below."))
+                ContentUnavailableView(
+                    "No app rules", systemImage: "keyboard", description: Text("Add a running app below."))
             } else {
                 List {
                     ForEach(viewModel.settings.appRules) { rule in

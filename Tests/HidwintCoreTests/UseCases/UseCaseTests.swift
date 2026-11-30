@@ -15,7 +15,8 @@ enum ConvertLastWordUseCaseTests: TestSuite {
             buffer = WordBuffer(layouts: provider)
             if !word.isEmpty {
                 buffer.replaceLastWord(
-                    with: TypedWord(strokes: TestLayouts.strokes(word), trailing: trailing, layoutID: TestLayouts.abcID))
+                    with: TypedWord(strokes: TestLayouts.strokes(word), trailing: trailing, layoutID: TestLayouts.abcID)
+                )
             }
             useCase = ConvertLastWordUseCase(
                 buffer: buffer, layouts: provider,
@@ -81,7 +82,8 @@ enum ConvertSelectionUseCaseTests: TestSuite {
 
 @MainActor
 enum ApplyAppLayoutUseCaseTests: TestSuite {
-    private static let rule = AppLayoutRule(bundleID: "com.apple.Terminal", appName: "Terminal", layoutID: TestLayouts.abcID)
+    private static let rule = AppLayoutRule(
+        bundleID: "com.apple.Terminal", appName: "Terminal", layoutID: TestLayouts.abcID)
 
     private static func make(current: LayoutID, rules: [AppLayoutRule]) -> (ApplyAppLayoutUseCase, FakeSwitcher) {
         let provider = FakeLayoutProvider(current: current)
