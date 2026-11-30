@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Settings window: a slim sidebar and one page at a time.
@@ -63,6 +64,17 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
             }
             Spacer()
+            Button {
+                NSApp.terminate(nil)
+            } label: {
+                Label("Quit Hidwint", systemImage: "power")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(width: 170)
