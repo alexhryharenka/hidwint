@@ -21,7 +21,13 @@ public final class PasteboardSelectionReader: SelectionReading {
 
         let text = pasteboard.string(forType: .string)
         snapshot.restore(to: pasteboard)
-        return text
+        return Self.isWholeLineCopy(text) ? "" : text
+    }
+
+    /// VS Code, JetBrains IDEs and others copy the whole current line when nothing is selected;
+    /// such a copy ends with a line break. Converting the whole line would be a surprise, so treat it as "no selection".
+    private static func isWholeLineCopy(_ text: String?) -> Bool {
+        text?.last?.isNewline ?? false
     }
 
     /// Nothing selected → most apps leave the clipboard untouched, so we time out.

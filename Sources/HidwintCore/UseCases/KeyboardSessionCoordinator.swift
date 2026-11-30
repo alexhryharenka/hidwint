@@ -36,7 +36,11 @@ public final class KeyboardSessionCoordinator {
 
     public func handle(_ event: KeyEvent, at time: TimeInterval) {
         guard !isConverting else { return }
+        let hadWord = buffer.lastWord != nil
         buffer.handle(event)
+        if hadWord, buffer.lastWord == nil {
+            logger.debug("Word cleared by \(Self.kind(of: event))")
+        }
 
         if doubleShift.handle(event, at: time), settings.load().isDoubleShiftEnabled {
             Task { await convert() }
@@ -45,8 +49,22 @@ public final class KeyboardSessionCoordinator {
 
     public func handleAppActivated(bundleID: String) {
         buffer.reset()
+        logger.debug("Activated \(bundleID)")
         if applyAppLayout.execute(bundleID: bundleID) {
             logger.debug("Applied app layout rule for \(bundleID)")
+        }
+    }
+
+    /// Event name for diagnostics, without the typed characters.
+    private static func kind(of event: KeyEvent) -> String {
+        switch event {
+        case let .character(stroke, _): return "key \(stroke.keyCode)"
+        case .backspace: return "backspace"
+        case .navigation: return "navigation"
+        case .shortcut: return "shortcut"
+        case .shift: return "shift"
+        case .otherModifier: return "modifier"
+        case .mouseDown: return "mouse"
         }
     }
 
@@ -55,12 +73,14 @@ public final class KeyboardSessionCoordinator {
         isConverting = true
         defer { isConverting = false }
 
+        // Diagnostics only — never the text itself.
+        let wordLength = buffer.lastWord?.strokes.count ?? 0
         if convertLastWord.execute() {
-            logger.debug("Converted last word")
+            logger.debug("Converted last word (\(wordLength) keys)")
         } else if await convertSelection.execute() {
             logger.debug("Converted selection")
         } else {
-            logger.debug("Double Shift: nothing to convert")
+            logger.debug("Double Shift: nothing to convert (word buffer: \(wordLength) keys)")
         }
     }
 }
