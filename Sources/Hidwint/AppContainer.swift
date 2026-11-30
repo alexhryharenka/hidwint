@@ -49,6 +49,10 @@ final class AppContainer {
         startKeyMonitoring()
     }
 
+    func showSettings() {
+        settingsWindow.show()
+    }
+
     // MARK: - Key monitoring
 
     /// Without Accessibility access the tap cannot be created: ask once, then poll until granted.
