@@ -1,0 +1,16 @@
+import Foundation
+
+let suites: [any TestSuite.Type] = [
+    LayoutConverterTests.self,
+    SourceLayoutDetectorTests.self,
+    ScriptPreferenceTargetChooserTests.self,
+    FallbackSelectionReaderTests.self,
+    DoubleShiftDetectorTests.self,
+    WordBufferTests.self,
+    ConvertLastWordUseCaseTests.self,
+    ConvertSelectionUseCaseTests.self,
+    ApplyAppLayoutUseCaseTests.self,
+    KeyboardSessionCoordinatorTests.self,
+]
+
+exit(await TestRunner.run(suites))

@@ -1,0 +1,81 @@
+import HidwintCore
+
+@MainActor
+final class FakeLayoutProvider: KeyboardLayoutProviding {
+    var availableLayouts: [KeyboardLayout]
+    var currentLayoutID: LayoutID?
+
+    init(layouts: [KeyboardLayout] = TestLayouts.all, current: LayoutID? = TestLayouts.abcID) {
+        self.availableLayouts = layouts
+        self.currentLayoutID = current
+    }
+}
+
+/// Records switches and, like the real system, makes the selected layout current.
+@MainActor
+final class FakeSwitcher: InputSourceSwitching {
+    private(set) var selected: [LayoutID] = []
+    private let provider: FakeLayoutProvider?
+
+    init(provider: FakeLayoutProvider? = nil) {
+        self.provider = provider
+    }
+
+    func select(_ layoutID: LayoutID) {
+        selected.append(layoutID)
+        provider?.currentLayoutID = layoutID
+    }
+}
+
+@MainActor
+final class FakeTyper: KeystrokeTyping {
+    enum Action: Equatable {
+        case delete(Int)
+        case type(String)
+    }
+
+    private(set) var actions: [Action] = []
+
+    func deleteBackward(count: Int) { actions.append(.delete(count)) }
+    func type(_ text: String) { actions.append(.type(text)) }
+}
+
+@MainActor
+final class FakeSelectionReader: SelectionReading {
+    var selection: String?
+    private(set) var readCount = 0
+
+    init(selection: String? = nil) {
+        self.selection = selection
+    }
+
+    func readSelection() async -> String? {
+        readCount += 1
+        return selection
+    }
+}
+
+@MainActor
+final class FakeSelectionReplacer: SelectionReplacing {
+    private(set) var replacements: [String] = []
+
+    func replaceSelection(with text: String) async { replacements.append(text) }
+}
+
+@MainActor
+final class InMemorySettingsRepository: SettingsRepository {
+    var settings: AppSettings
+
+    init(_ settings: AppSettings = .default) {
+        self.settings = settings
+    }
+
+    func load() -> AppSettings { settings }
+    func save(_ settings: AppSettings) { self.settings = settings }
+}
+
+struct SilentLogger: Logging {
+    func debug(_ message: String) {}
+    func info(_ message: String) {}
+    func error(_ message: String) {}
+}
