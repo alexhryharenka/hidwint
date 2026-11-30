@@ -11,6 +11,9 @@ let suites: [any TestSuite.Type] = [
     ConvertSelectionUseCaseTests.self,
     ApplyAppLayoutUseCaseTests.self,
     KeyboardSessionCoordinatorTests.self,
+    AutoSwitchUseCaseTests.self,
+    ContextTrackerTests.self,
+    AppSettingsTests.self,
 ]
 
 exit(await TestRunner.run(suites))

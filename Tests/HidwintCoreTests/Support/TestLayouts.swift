@@ -4,14 +4,16 @@ import HidwintCore
 /// built on real macOS virtual key codes.
 enum TestLayouts {
     static let abcID: LayoutID = "test.ABC"
+    static let polishID: LayoutID = "test.PolishPro"
     static let russianID: LayoutID = "test.RussianWin"
     static let belarusianID: LayoutID = "test.Byelorussian"
 
     static let abc = make(abcID, "ABC", row: usRow)
+    static let polish = make(polishID, "Polish", row: usRow)
     static let russian = make(russianID, "Russian", row: "йцукенгшщзхъфывапролджэячсмитьбю.ё")
     static let belarusian = make(belarusianID, "Belarusian", row: "йцукенгшўзх'фывапролджэячсмітьбю.ё")
 
-    static let all = [abc, russian, belarusian]
+    static let all = [abc, polish, russian, belarusian]
 
     /// Strokes that type `text` on the US key positions (lowercase only).
     static func strokes(_ text: String) -> [KeyStroke] {

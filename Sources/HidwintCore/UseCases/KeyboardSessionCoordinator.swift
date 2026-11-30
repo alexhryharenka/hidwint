@@ -10,17 +10,20 @@ public final class KeyboardSessionCoordinator {
     private let doubleShift: DoubleShiftDetector
     private let convertLastWord: ConvertLastWordUseCase
     private let convertSelection: ConvertSelectionUseCase
+    private let autoSwitch: AutoSwitchUseCase
     private let applyAppLayout: ApplyAppLayoutUseCase
     private let settings: SettingsRepository
     private let logger: Logging
 
     private var isConverting = false
+    public private(set) var currentBundleID: String?
 
     public init(
         buffer: WordBuffer,
         doubleShift: DoubleShiftDetector,
         convertLastWord: ConvertLastWordUseCase,
         convertSelection: ConvertSelectionUseCase,
+        autoSwitch: AutoSwitchUseCase,
         applyAppLayout: ApplyAppLayoutUseCase,
         settings: SettingsRepository,
         logger: Logging
@@ -29,6 +32,7 @@ public final class KeyboardSessionCoordinator {
         self.doubleShift = doubleShift
         self.convertLastWord = convertLastWord
         self.convertSelection = convertSelection
+        self.autoSwitch = autoSwitch
         self.applyAppLayout = applyAppLayout
         self.settings = settings
         self.logger = logger
@@ -36,22 +40,52 @@ public final class KeyboardSessionCoordinator {
 
     public func handle(_ event: KeyEvent, at time: TimeInterval) {
         guard !isConverting else { return }
-        let hadWord = buffer.lastWord != nil
-        buffer.handle(event)
-        if hadWord, buffer.lastWord == nil {
-            logger.debug("Word cleared by \(Self.kind(of: event))")
-        }
 
-        if doubleShift.handle(event, at: time), settings.load().isDoubleShiftEnabled {
+        if handleUndo(event) { return }
+        trackWord(event)
+
+        let current = settings.load()
+        if case .character(_, " ") = event, current.isAutoSwitchEnabled {
+            autoSwitch.execute(bundleID: currentBundleID)
+        }
+        if doubleShift.handle(event, at: time), current.isDoubleShiftEnabled {
             Task { await convert() }
         }
     }
 
+    /// Remembers the frontmost app without applying its layout rule (used at launch).
+    public func setCurrentApp(bundleID: String?) {
+        currentBundleID = bundleID
+    }
+
     public func handleAppActivated(bundleID: String) {
+        currentBundleID = bundleID
         buffer.reset()
+        autoSwitch.forgetLastCorrection()
         logger.debug("Activated \(bundleID)")
         if applyAppLayout.execute(bundleID: bundleID) {
             logger.debug("Applied app layout rule for \(bundleID)")
+        }
+    }
+
+    /// Backspace right after an automatic correction undoes it; any other key keeps it.
+    private func handleUndo(_ event: KeyEvent) -> Bool {
+        switch event {
+        case .backspace where autoSwitch.canUndo:
+            return autoSwitch.undoLastCorrection()
+        case .shift, .otherModifier:
+            return false
+        default:
+            autoSwitch.forgetLastCorrection()
+            return false
+        }
+    }
+
+    private func trackWord(_ event: KeyEvent) {
+        let hadWord = buffer.lastWord != nil
+        buffer.handle(event)
+        if hadWord, buffer.lastWord == nil {
+            logger.debug("Word cleared by \(Self.kind(of: event))")
         }
     }
 

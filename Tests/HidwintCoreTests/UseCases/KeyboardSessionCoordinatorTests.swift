@@ -12,11 +12,22 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
         let buffer: WordBuffer
         let coordinator: KeyboardSessionCoordinator
 
-        init(settings: AppSettings = .default, selection: String? = nil) {
+        init(settings: AppSettings = AppSettings(isAutoSwitchEnabled: false), selection: String? = nil) {
             self.settings = InMemorySettingsRepository(settings)
             switcher = FakeSwitcher(provider: provider)
             buffer = WordBuffer(layouts: provider)
             let chooser = ScriptPreferenceTargetChooser(settings: self.settings)
+            let spellChecker = FakeSpellChecker()
+            let profiles = SeedLanguageProfilesProvider()
+            let autoSwitch = AutoSwitchUseCase(
+                buffer: buffer, layouts: provider,
+                detector: LanguageDetector(rules: [
+                    SpellCheckRule(spellChecker: spellChecker), MarkerRule(profiles: profiles),
+                    ForbiddenLetterRule(profiles: profiles), NoVowelRule(profiles: profiles),
+                ]),
+                policy: AutoCorrectionPolicy(guards: [MinLengthGuard()]),
+                context: ContextTracker(), typer: typer, switcher: switcher, settings: self.settings,
+                logger: SilentLogger())
             coordinator = KeyboardSessionCoordinator(
                 buffer: buffer,
                 doubleShift: DoubleShiftDetector(),
@@ -25,14 +36,20 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
                 convertSelection: ConvertSelectionUseCase(
                     reader: FakeSelectionReader(selection: selection), replacer: replacer, layouts: provider,
                     targetChooser: chooser, switcher: switcher),
+                autoSwitch: autoSwitch,
                 applyAppLayout: ApplyAppLayoutUseCase(settings: self.settings, layouts: provider, switcher: switcher),
                 settings: self.settings,
                 logger: SilentLogger())
         }
 
         func type(_ text: String) {
-            for (index, stroke) in TestLayouts.strokes(text).enumerated() {
-                coordinator.handle(.character(stroke, characters: "?"), at: Double(index))
+            for (index, character) in text.enumerated() {
+                if character == " " {
+                    coordinator.handle(
+                        .character(KeyStroke(keyCode: TestLayouts.spaceKeyCode), characters: " "), at: Double(index))
+                } else if let stroke = TestLayouts.abc.keyStroke(for: character) {
+                    coordinator.handle(.character(stroke, characters: String(character)), at: Double(index))
+                }
             }
         }
 
@@ -62,6 +79,20 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             fixture.type("ghbdtn")
             await fixture.doubleShift()
             expect(fixture.typer.actions.isEmpty)
+        },
+        TestCase("with automatic mode a space fixes the word, Backspace undoes it") {
+            let fixture = Fixture(settings: AppSettings())
+            fixture.type("ghbdtn ")
+            expectEqual(fixture.typer.actions, [.delete(7), .type("привет ")])
+            fixture.coordinator.handle(.backspace, at: 50)
+            expectEqual(fixture.typer.actions.suffix(2), [.delete(6), .type("ghbdtn")])
+        },
+        TestCase("a key after the correction makes it permanent") {
+            let fixture = Fixture(settings: AppSettings())
+            fixture.type("ghbdtn ")
+            fixture.type("a")
+            fixture.coordinator.handle(.backspace, at: 50)
+            expectEqual(fixture.typer.actions.count, 2)
         },
         TestCase("app switch clears the word and applies the app rule") {
             let rule = AppLayoutRule(

@@ -1,4 +1,6 @@
 /// User preferences. Persisted through `SettingsRepository`.
+///
+/// Decoding tolerates missing keys, so settings saved by an older version keep working.
 public struct AppSettings: Sendable, Codable, Equatable {
     public var isDoubleShiftEnabled: Bool
     /// Layout to switch to when text is converted into Latin script (ABC or Polish Pro).
@@ -7,20 +9,53 @@ public struct AppSettings: Sendable, Codable, Equatable {
     public var preferredCyrillicLayout: LayoutID?
     /// Default layout per application.
     public var appRules: [AppLayoutRule]
+    /// Fix words typed in the wrong layout as soon as a space is typed.
+    public var isAutoSwitchEnabled: Bool
+    /// Bundle IDs (or prefixes ending with `*`) where automatic switching never happens.
+    public var autoSwitchExcludedApps: [String]
+    /// Words (lowercased, as typed) that must never be auto-corrected.
+    public var autoSwitchExceptions: [String]
+
+    public static let defaultExcludedApps = [
+        "com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.jetbrains.*",
+        "com.microsoft.VSCode", "com.1password.*", "com.agilebits.*",
+    ]
 
     public init(
         isDoubleShiftEnabled: Bool = true,
         preferredLatinLayout: LayoutID? = nil,
         preferredCyrillicLayout: LayoutID? = nil,
-        appRules: [AppLayoutRule] = []
+        appRules: [AppLayoutRule] = [],
+        isAutoSwitchEnabled: Bool = true,
+        autoSwitchExcludedApps: [String] = AppSettings.defaultExcludedApps,
+        autoSwitchExceptions: [String] = []
     ) {
         self.isDoubleShiftEnabled = isDoubleShiftEnabled
         self.preferredLatinLayout = preferredLatinLayout
         self.preferredCyrillicLayout = preferredCyrillicLayout
         self.appRules = appRules
+        self.isAutoSwitchEnabled = isAutoSwitchEnabled
+        self.autoSwitchExcludedApps = autoSwitchExcludedApps
+        self.autoSwitchExceptions = autoSwitchExceptions
     }
 
     public static let `default` = AppSettings()
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = AppSettings.default
+        self.init(
+            isDoubleShiftEnabled: try container.decodeIfPresent(Bool.self, forKey: .isDoubleShiftEnabled)
+                ?? defaults.isDoubleShiftEnabled,
+            preferredLatinLayout: try container.decodeIfPresent(LayoutID.self, forKey: .preferredLatinLayout),
+            preferredCyrillicLayout: try container.decodeIfPresent(LayoutID.self, forKey: .preferredCyrillicLayout),
+            appRules: try container.decodeIfPresent([AppLayoutRule].self, forKey: .appRules) ?? [],
+            isAutoSwitchEnabled: try container.decodeIfPresent(Bool.self, forKey: .isAutoSwitchEnabled)
+                ?? defaults.isAutoSwitchEnabled,
+            autoSwitchExcludedApps: try container.decodeIfPresent([String].self, forKey: .autoSwitchExcludedApps)
+                ?? defaults.autoSwitchExcludedApps,
+            autoSwitchExceptions: try container.decodeIfPresent([String].self, forKey: .autoSwitchExceptions) ?? [])
+    }
 
     public func preferredLayout(for script: Script) -> LayoutID? {
         switch script {
@@ -31,5 +66,11 @@ public struct AppSettings: Sendable, Codable, Equatable {
 
     public func rule(forBundleID bundleID: String) -> AppLayoutRule? {
         appRules.first { $0.bundleID == bundleID }
+    }
+
+    public func isAutoSwitchExcluded(bundleID: String) -> Bool {
+        autoSwitchExcludedApps.contains { pattern in
+            pattern.hasSuffix("*") ? bundleID.hasPrefix(String(pattern.dropLast())) : bundleID == pattern
+        }
     }
 }

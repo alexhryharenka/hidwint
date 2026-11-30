@@ -74,6 +74,25 @@ final class InMemorySettingsRepository: SettingsRepository {
     func save(_ settings: AppSettings) { self.settings = settings }
 }
 
+/// Tiny dictionaries; Belarusian has none, like on macOS.
+@MainActor
+final class FakeSpellChecker: SpellChecking {
+    var words: [Language: Set<String>] = [
+        .english: ["hello", "dog", "it", "the", "jest", "world"],
+        .russian: ["привет", "кот", "не", "мир", "дом", "хата", "ещё"],
+        .polish: ["jest", "nie", "dzień", "tak"],
+    ]
+
+    func isValidWord(_ word: String, in language: Language) -> Bool? {
+        words[language].map { $0.contains(word) }
+    }
+}
+
+@MainActor
+final class FakeSecureInput: SecureInputChecking {
+    var isSecureInputActive = false
+}
+
 struct SilentLogger: Logging {
     func debug(_ message: String) {}
     func info(_ message: String) {}
