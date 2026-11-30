@@ -36,6 +36,8 @@ public enum Tuning {
     public static let forbiddenLetterScore = -1.5
     public static let noVowelScore = -0.8
     public static let contextScore = 0.3
+    /// The word is a known marker word of another language with the same script.
+    public static let foreignWordScore = -0.5
 
     // MARK: Automatic switching
 

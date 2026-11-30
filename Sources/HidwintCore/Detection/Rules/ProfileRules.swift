@@ -76,3 +76,23 @@ public final class ContextRule: LanguageScoringRule {
         candidate.language == context.recentLanguage ? Tuning.contextScore : 0
     }
 }
+
+/// A word listed as a marker of *another* language of the same script counts against this one.
+/// macOS's Russian dictionary accepts `гэта`; this keeps it Belarusian.
+@MainActor
+public final class ForeignWordRule: LanguageScoringRule {
+    private let profiles: LanguageProfilesProviding
+
+    public init(profiles: LanguageProfilesProviding) {
+        self.profiles = profiles
+    }
+
+    public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
+        let word = candidate.normalized
+        let others = Language.allCases.filter { $0 != candidate.language && $0.script == candidate.language.script }
+        let isForeign = others.contains { language in
+            profiles.profile(for: language)?.markers.contains { $0.kind == .word && $0.matches(word) } ?? false
+        }
+        return isForeign ? Tuning.foreignWordScore : 0
+    }
+}

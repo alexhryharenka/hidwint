@@ -35,6 +35,7 @@ final class AppContainer {
         menuBar = MenuBarController(settings: settings, permission: permission) { [settingsWindow] in
             settingsWindow.show()
         }
+        coordinator.setCurrentApp(bundleID: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         appObserver.start { [coordinator] bundleID in
             coordinator.handleAppActivated(bundleID: bundleID)
         }
@@ -88,6 +89,11 @@ final class AppContainer {
             PasteboardSelectionReader(keyboard: keyboard),
         ])
 
+        let autoSwitch = AutoSwitchUseCase(
+            buffer: buffer, layouts: inputSources, detector: makeLanguageDetector(),
+            policy: makeCorrectionPolicy(), context: ContextTracker(), typer: keyboard,
+            switcher: inputSources, settings: settings, logger: logger)
+
         return KeyboardSessionCoordinator(
             buffer: buffer,
             doubleShift: DoubleShiftDetector(),
@@ -97,8 +103,32 @@ final class AppContainer {
             convertSelection: ConvertSelectionUseCase(
                 reader: selectionReader, replacer: PasteboardSelectionReplacer(keyboard: keyboard),
                 layouts: inputSources, targetChooser: targetChooser, switcher: inputSources),
+            autoSwitch: autoSwitch,
             applyAppLayout: ApplyAppLayoutUseCase(settings: settings, layouts: inputSources, switcher: inputSources),
             settings: settings,
             logger: logger)
+    }
+
+    /// Signals that decide which language a word is in. Add a signal = add a rule here.
+    private static func makeLanguageDetector() -> LanguageDetector {
+        let spellChecker = NSSpellCheckerAdapter()
+        let profiles = SeedLanguageProfilesProvider()
+        return LanguageDetector(rules: [
+            SpellCheckRule(spellChecker: spellChecker),
+            MarkerRule(profiles: profiles),
+            ForbiddenLetterRule(profiles: profiles),
+            NoVowelRule(profiles: profiles),
+            UnknownWordRule(spellChecker: spellChecker, profiles: profiles),
+            ForeignWordRule(profiles: profiles),
+            ContextRule(),
+        ])
+    }
+
+    /// Reasons never to auto-correct. Add a reason = add a guard here.
+    private static func makeCorrectionPolicy() -> AutoCorrectionPolicy {
+        AutoCorrectionPolicy(guards: [
+            MinLengthGuard(), AbbreviationGuard(), MixedCaseGuard(), DigitsGuard(), URLGuard(),
+            ExceptionListGuard(), ExcludedAppGuard(), SecureInputGuard(secureInput: SecureInputService()),
+        ])
     }
 }
