@@ -2,6 +2,7 @@
 # Builds Hidwint with plain swiftc (works even when SwiftPM in Command Line Tools is broken).
 #
 #   scripts/build.sh test   → compile Core + tests, run tests
+#   scripts/build.sh core | platform | modules → compile only those modules (fast error check)
 #   scripts/build.sh app    → compile everything, assemble build/Hidwint.app (ad-hoc signed)
 #   scripts/build.sh all    → test, then app (default)
 set -euo pipefail
@@ -48,9 +49,7 @@ run_tests() {
 }
 
 build_app() {
-  build_core
-  compile_module HidwintPlatform Sources/HidwintPlatform
-  compile_module HidwintUI Sources/HidwintUI
+  build_modules
   echo "▸ Linking Hidwint"
   # shellcheck disable=SC2046
   swiftc "${SWIFT_FLAGS[@]}" -module-name Hidwint $(sources Sources/Hidwint) \
@@ -67,8 +66,17 @@ build_app() {
   echo "✓ $APP"
 }
 
+build_modules() {
+  build_core
+  compile_module HidwintPlatform Sources/HidwintPlatform
+  compile_module HidwintUI Sources/HidwintUI
+}
+
 case "${1:-all}" in
   test) run_tests ;;
+  core) build_core ;;
+  platform) build_core && compile_module HidwintPlatform Sources/HidwintPlatform ;;
+  modules) build_modules ;;
   app) build_app ;;
   all) run_tests && build_app ;;
   *) echo "usage: $0 [test|app|all]" >&2; exit 2 ;;

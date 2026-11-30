@@ -62,10 +62,11 @@ enum FallbackSelectionReaderTests: TestSuite {
             let text = await FallbackSelectionReader(readers: [first, second]).readSelection()
             expectEqual(text, "ghbdtn")
         },
-        TestCase("empty selection counts as nothing") {
+        TestCase("an empty selection is authoritative and stops the chain") {
             let first = FakeSelectionReader(selection: "")
-            let second = FakeSelectionReader(selection: "x")
-            expectEqual(await FallbackSelectionReader(readers: [first, second]).readSelection(), "x")
+            let second = FakeSelectionReader(selection: "whole line")
+            expect(await FallbackSelectionReader(readers: [first, second]).readSelection() == nil)
+            expectEqual(second.readCount, 0)
         },
         TestCase("stops at the first hit") {
             let first = FakeSelectionReader(selection: "a")
