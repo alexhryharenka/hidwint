@@ -62,6 +62,7 @@ build_app() {
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
   cp "$BUILD/Hidwint" "$APP/Contents/MacOS/Hidwint"
   cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
+  cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
   # Ad-hoc signature, but with a designated requirement based on the bundle id only:
   # macOS privacy permissions (Accessibility) then survive rebuilds instead of being tied to one binary hash.
   codesign --force --sign - --identifier "$BUNDLE_ID" \

@@ -2,6 +2,8 @@
 ///
 /// Decoding tolerates missing keys, so settings saved by an older version keep working.
 public struct AppSettings: Sendable, Codable, Equatable {
+    /// Master switch: when off, Hidwint does nothing at all.
+    public var isEnabled: Bool
     public var isDoubleShiftEnabled: Bool
     /// Layout to switch to when text is converted into Latin script (ABC or Polish Pro).
     public var preferredLatinLayout: LayoutID?
@@ -22,6 +24,7 @@ public struct AppSettings: Sendable, Codable, Equatable {
     ]
 
     public init(
+        isEnabled: Bool = true,
         isDoubleShiftEnabled: Bool = true,
         preferredLatinLayout: LayoutID? = nil,
         preferredCyrillicLayout: LayoutID? = nil,
@@ -30,6 +33,7 @@ public struct AppSettings: Sendable, Codable, Equatable {
         autoSwitchExcludedApps: [String] = AppSettings.defaultExcludedApps,
         autoSwitchExceptions: [String] = []
     ) {
+        self.isEnabled = isEnabled
         self.isDoubleShiftEnabled = isDoubleShiftEnabled
         self.preferredLatinLayout = preferredLatinLayout
         self.preferredCyrillicLayout = preferredCyrillicLayout
@@ -45,6 +49,7 @@ public struct AppSettings: Sendable, Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = AppSettings.default
         self.init(
+            isEnabled: try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? defaults.isEnabled,
             isDoubleShiftEnabled: try container.decodeIfPresent(Bool.self, forKey: .isDoubleShiftEnabled)
                 ?? defaults.isDoubleShiftEnabled,
             preferredLatinLayout: try container.decodeIfPresent(LayoutID.self, forKey: .preferredLatinLayout),

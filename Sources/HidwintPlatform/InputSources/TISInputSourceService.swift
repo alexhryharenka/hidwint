@@ -6,21 +6,43 @@ import HidwintCore
 ///
 /// Layout maps are built once and rebuilt when the user enables/disables layouts.
 @MainActor
-public final class TISInputSourceService: KeyboardLayoutProviding, InputSourceSwitching {
+public final class TISInputSourceService: KeyboardLayoutProviding, InputSourceSwitching, LayoutChangeObserving {
     private let builder = UCKeyTranslateLayoutBuilder()
     private let logger: Logging
     private var cachedLayouts: [KeyboardLayout]?
     private var sourcesByID: [LayoutID: TISInputSource] = [:]
-    private var observer: NSObjectProtocol?
+    private var observers: [NSObjectProtocol] = []
+    private var changeHandlers: [@MainActor () -> Void] = []
 
     public init(logger: Logging) {
         self.logger = logger
-        observer = DistributedNotificationCenter.default().addObserver(
-            forName: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String),
-            object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.cachedLayouts = nil }
+        observe(kTISNotifyEnabledKeyboardInputSourcesChanged) { service in
+            service.cachedLayouts = nil
+            service.notifyChange()
         }
+        observe(kTISNotifySelectedKeyboardInputSourceChanged) { service in
+            service.notifyChange()
+        }
+    }
+
+    public func observeLayoutChanges(_ onChange: @escaping @MainActor () -> Void) {
+        changeHandlers.append(onChange)
+    }
+
+    private func notifyChange() {
+        changeHandlers.forEach { $0() }
+    }
+
+    private func observe(_ name: CFString, _ handler: @escaping @MainActor (TISInputSourceService) -> Void) {
+        let observer = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name(name as String), object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                handler(self)
+            }
+        }
+        observers.append(observer)
     }
 
     public var availableLayouts: [KeyboardLayout] {

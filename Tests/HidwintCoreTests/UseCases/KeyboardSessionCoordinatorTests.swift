@@ -87,6 +87,19 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             fixture.coordinator.handle(.backspace, at: 50)
             expectEqual(fixture.typer.actions.suffix(2), [.delete(6), .type("ghbdtn")])
         },
+        TestCase("the master switch turns everything off") {
+            let fixture = Fixture(settings: AppSettings(isEnabled: false))
+            fixture.type("ghbdtn ")
+            await fixture.doubleShift()
+            expect(fixture.typer.actions.isEmpty)
+        },
+        TestCase("a switch is announced") {
+            let fixture = Fixture(settings: AppSettings())
+            var announced = 0
+            fixture.coordinator.onSwitch = { announced += 1 }
+            fixture.type("ghbdtn ")
+            expectEqual(announced, 1)
+        },
         TestCase("a key after the correction makes it permanent") {
             let fixture = Fixture(settings: AppSettings())
             fixture.type("ghbdtn ")

@@ -1,45 +1,57 @@
 import HidwintCore
 import SwiftUI
 
-/// Permission, conversion and startup options.
+/// Permission, modes, conversion targets and startup.
 struct GeneralSettingsView: View {
     @ObservedObject var viewModel: SettingsViewModel
 
     var body: some View {
         Form {
-            Section("Permission") {
+            Section {
                 AccessibilityStatusView(
                     isTrusted: viewModel.isAccessibilityTrusted,
                     onGrant: { viewModel.requestAccessibility() })
             }
 
             Section {
-                Toggle("Convert with Double Shift", isOn: doubleShiftBinding)
-                layoutPicker("Latin text goes to", script: .latin)
-                layoutPicker("Cyrillic text goes to", script: .cyrillic)
+                Toggle(isOn: boolBinding(\.isAutoSwitchEnabled) { viewModel.setAutoSwitchEnabled($0) }) {
+                    Text("Auto-correct while typing")
+                    Text(
+                        "After a space, a word typed in the wrong layout is retyped and the layout switched. "
+                            + "Press Backspace right away to undo.")
+                }
+                Toggle(isOn: boolBinding(\.isDoubleShiftEnabled) { viewModel.setDoubleShiftEnabled($0) }) {
+                    Text("Double Shift")
+                    Text("Press Shift twice to convert the last word or the selected text.")
+                }
             } header: {
-                Text("Conversion")
+                Text("Modes")
+            }
+
+            Section {
+                layoutPicker("Converted to Latin", script: .latin)
+                layoutPicker("Converted to Cyrillic", script: .cyrillic)
+            } header: {
+                Text("Double Shift targets")
             } footer: {
-                Text("Press Shift twice to retype the last word — or the selected text — in the other layout.")
+                Text("Automatic mode picks the language itself; these are used by Double Shift.")
                     .foregroundStyle(.secondary)
             }
 
             Section("System") {
-                Toggle("Open at Login", isOn: launchAtLoginBinding)
+                Toggle(
+                    "Open at Login",
+                    isOn: Binding(
+                        get: { viewModel.isLaunchAtLoginEnabled }, set: { viewModel.setLaunchAtLogin($0) }))
             }
         }
         .formStyle(.grouped)
     }
 
-    private var doubleShiftBinding: Binding<Bool> {
-        Binding(get: { viewModel.settings.isDoubleShiftEnabled }, set: { viewModel.setDoubleShiftEnabled($0) })
+    private func boolBinding(_ keyPath: KeyPath<AppSettings, Bool>, set: @escaping (Bool) -> Void) -> Binding<Bool> {
+        Binding(get: { viewModel.settings[keyPath: keyPath] }, set: { set($0) })
     }
 
-    private var launchAtLoginBinding: Binding<Bool> {
-        Binding(get: { viewModel.isLaunchAtLoginEnabled }, set: { viewModel.setLaunchAtLogin($0) })
-    }
-
-    /// "Latin text goes to" means: text converted INTO Latin uses this layout.
     private func layoutPicker(_ title: String, script: Script) -> some View {
         let selection = Binding<LayoutID?>(
             get: { viewModel.settings.preferredLayout(for: script) },

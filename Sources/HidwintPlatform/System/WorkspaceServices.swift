@@ -40,4 +40,11 @@ public final class WorkspaceRunningAppsProvider: RunningAppsProviding {
         let unique = Dictionary(apps.map { ($0.bundleID, $0) }, uniquingKeysWith: { first, _ in first })
         return unique.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
+
+    public func frontmostApp() -> RunningApp? {
+        guard let app = NSWorkspace.shared.frontmostApplication, let bundleID = app.bundleIdentifier,
+            bundleID != Bundle.main.bundleIdentifier
+        else { return nil }
+        return RunningApp(bundleID: bundleID, name: app.localizedName ?? bundleID)
+    }
 }

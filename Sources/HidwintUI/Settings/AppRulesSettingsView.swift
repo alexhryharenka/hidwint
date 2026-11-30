@@ -1,71 +1,91 @@
 import HidwintCore
 import SwiftUI
 
-/// Default keyboard layout per application.
+/// Per-app default layouts and apps where automatic switching is off.
 struct AppRulesSettingsView: View {
     @ObservedObject var viewModel: SettingsViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("When an app becomes active, Hidwint switches to its layout.")
-                .foregroundStyle(.secondary)
-
-            if viewModel.settings.appRules.isEmpty {
-                ContentUnavailableView(
-                    "No app rules", systemImage: "keyboard", description: Text("Add a running app below."))
-            } else {
-                List {
-                    ForEach(viewModel.settings.appRules) { rule in
-                        AppRuleRow(rule: rule, layouts: viewModel.layouts, viewModel: viewModel)
-                    }
+        Form {
+            Section {
+                if viewModel.settings.appRules.isEmpty {
+                    Text("No rules yet").foregroundStyle(.secondary)
                 }
+                ForEach(viewModel.settings.appRules) { rule in
+                    AppRuleRow(rule: rule, viewModel: viewModel)
+                }
+                addMenu("Add App…", apps: viewModel.appsWithoutRule) { viewModel.addRule(for: $0) }
+            } header: {
+                Text("Layout per app")
+            } footer: {
+                Text("When the app becomes active, Hidwint switches to its layout.").foregroundStyle(.secondary)
             }
 
-            HStack {
-                Menu("Add App") {
-                    ForEach(viewModel.appsWithoutRule) { app in
-                        Button(app.name) { viewModel.addRule(for: app) }
+            Section {
+                ForEach(viewModel.settings.autoSwitchExcludedApps, id: \.self) { pattern in
+                    HStack {
+                        Text(viewModel.displayName(forExclusion: pattern))
+                        Spacer()
+                        RemoveButton { viewModel.removeExclusion(pattern) }
                     }
                 }
-                .fixedSize()
-                .disabled(viewModel.appsWithoutRule.isEmpty)
-
-                Spacer()
-                Button("Refresh") { viewModel.refresh() }
+                addMenu("Add App…", apps: viewModel.appsNotExcluded) { viewModel.excludeFromAutoSwitch($0) }
+            } header: {
+                Text("Never auto-correct in")
+            } footer: {
+                Text("Double Shift still works there.").foregroundStyle(.secondary)
             }
         }
-        .padding()
+        .formStyle(.grouped)
+        .onAppear { viewModel.refresh() }
+    }
+
+    private func addMenu(_ title: String, apps: [RunningApp], action: @escaping (RunningApp) -> Void) -> some View {
+        Menu(title) {
+            ForEach(apps) { app in
+                Button(app.name) { action(app) }
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .disabled(apps.isEmpty)
     }
 }
 
 private struct AppRuleRow: View {
     let rule: AppLayoutRule
-    let layouts: [SettingsViewModel.LayoutOption]
     @ObservedObject var viewModel: SettingsViewModel
 
     var body: some View {
         HStack {
             Text(rule.appName)
             Spacer()
-            Picker("Layout", selection: layoutBinding) {
-                ForEach(layouts) { layout in
+            Picker(
+                "Layout",
+                selection: Binding(
+                    get: { rule.layoutID }, set: { viewModel.setLayout($0, forRule: rule.bundleID) })
+            ) {
+                ForEach(viewModel.layouts) { layout in
                     Text(layout.name).tag(layout.id)
                 }
             }
             .labelsHidden()
-            .frame(width: 180)
-
-            Button(role: .destructive) {
-                viewModel.removeRule(rule.bundleID)
-            } label: {
-                Image(systemName: "minus.circle")
-            }
-            .buttonStyle(.borderless)
-            .help("Remove rule")
+            .frame(width: 170)
+            RemoveButton { viewModel.removeRule(rule.bundleID) }
         }
     }
+}
 
-    private var layoutBinding: Binding<LayoutID> {
-        Binding(get: { rule.layoutID }, set: { viewModel.setLayout($0, forRule: rule.bundleID) })
+struct RemoveButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
+        }
+        .buttonStyle(.borderless)
+        .help("Remove")
     }
 }

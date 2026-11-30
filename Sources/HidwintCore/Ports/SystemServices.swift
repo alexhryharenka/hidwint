@@ -2,6 +2,14 @@
 @MainActor
 public protocol RunningAppsProviding: AnyObject {
     func runningApps() -> [RunningApp]
+    /// The app the user is working in (not Hidwint itself).
+    func frontmostApp() -> RunningApp?
+}
+
+/// Notifies when the active keyboard layout or the list of enabled layouts changes.
+@MainActor
+public protocol LayoutChangeObserving: AnyObject {
+    func observeLayoutChanges(_ onChange: @escaping @MainActor () -> Void)
 }
 
 /// Accessibility (TCC) permission needed to observe and post keyboard events.

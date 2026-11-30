@@ -22,8 +22,10 @@ public final class SettingsWindowController {
 
     private func makeWindow() -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(viewModel: viewModel)))
-        window.title = "Hidwint Settings"
-        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.title = "Hidwint"
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
         window.isReleasedWhenClosed = false
         window.center()
         return window

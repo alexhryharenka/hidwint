@@ -1,4 +1,5 @@
 import Combine
+import Foundation
 import HidwintCore
 
 /// State and actions of the Settings window. Views only read published state and call methods.
@@ -62,6 +63,48 @@ public final class SettingsViewModel: ObservableObject {
     public func setDoubleShiftEnabled(_ enabled: Bool) {
         update { $0.isDoubleShiftEnabled = enabled }
     }
+
+    public func setAutoSwitchEnabled(_ enabled: Bool) {
+        update { $0.isAutoSwitchEnabled = enabled }
+    }
+
+    // MARK: Automatic switching: excluded apps and exceptions
+
+    /// Display name for an exclusion pattern (`com.jetbrains.*` → "JetBrains IDEs").
+    public func displayName(forExclusion pattern: String) -> String {
+        if let app = runningApps.first(where: { $0.bundleID == pattern }) { return app.name }
+        return Self.knownExclusionNames[pattern] ?? pattern
+    }
+
+    public var appsNotExcluded: [RunningApp] {
+        runningApps.filter { !settings.isAutoSwitchExcluded(bundleID: $0.bundleID) }
+    }
+
+    public func excludeFromAutoSwitch(_ app: RunningApp) {
+        update { $0.autoSwitchExcludedApps.append(app.bundleID) }
+    }
+
+    public func removeExclusion(_ pattern: String) {
+        update { $0.autoSwitchExcludedApps.removeAll { $0 == pattern } }
+    }
+
+    public func addException(_ word: String) {
+        let word = word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !word.isEmpty else { return }
+        update { settings in
+            if !settings.autoSwitchExceptions.contains(word) { settings.autoSwitchExceptions.append(word) }
+        }
+    }
+
+    public func removeException(_ word: String) {
+        update { $0.autoSwitchExceptions.removeAll { $0 == word } }
+    }
+
+    private static let knownExclusionNames = [
+        "com.apple.Terminal": "Terminal", "com.googlecode.iterm2": "iTerm", "com.apple.dt.Xcode": "Xcode",
+        "com.jetbrains.*": "JetBrains IDEs", "com.microsoft.VSCode": "Visual Studio Code",
+        "com.1password.*": "1Password", "com.agilebits.*": "1Password (legacy)",
+    ]
 
     public func setPreferredLayout(_ layoutID: LayoutID?, for script: Script) {
         update { settings in

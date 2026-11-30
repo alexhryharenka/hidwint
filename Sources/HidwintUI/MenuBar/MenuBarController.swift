@@ -1,83 +1,92 @@
 import AppKit
 import HidwintCore
+import SwiftUI
 
-/// The keyboard icon in the menu bar and its menu.
+/// The fan icon in the menu bar. Click → compact panel; the fan spins when a layout is switched.
 @MainActor
-public final class MenuBarController: NSObject, NSMenuDelegate {
+public final class MenuBarController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let popover = NSPopover()
+    private let viewModel: MenuBarPanelViewModel
     private let settings: SettingsRepository
-    private let permission: AccessibilityPermissionChecking
-    private let onOpenSettings: @MainActor () -> Void
-
-    private let statusLine = NSMenuItem()
-    private let doubleShiftItem = NSMenuItem()
+    private var spinTimer: Timer?
 
     public init(
+        viewModel: MenuBarPanelViewModel,
         settings: SettingsRepository,
-        permission: AccessibilityPermissionChecking,
+        layoutChanges: LayoutChangeObserving,
         onOpenSettings: @escaping @MainActor () -> Void
     ) {
+        self.viewModel = viewModel
         self.settings = settings
-        self.permission = permission
-        self.onOpenSettings = onOpenSettings
         super.init()
-        configure()
+
+        viewModel.onOpenSettings = { [weak self] in
+            self?.popover.performClose(nil)
+            onOpenSettings()
+        }
+        viewModel.onQuit = { NSApp.terminate(nil) }
+        layoutChanges.observeLayoutChanges { [weak viewModel] in viewModel?.refreshLayouts() }
+
+        configurePopover()
+        configureButton()
     }
 
-    public func menuWillOpen(_ menu: NSMenu) {
-        refresh()
-    }
-
-    private func configure() {
-        statusItem.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "Hidwint")
-
-        doubleShiftItem.title = "Convert with Double Shift"
-        doubleShiftItem.target = self
-        doubleShiftItem.action = #selector(toggleDoubleShift)
-
-        let menu = NSMenu()
-        menu.delegate = self
-        menu.addItem(statusLine)
-        menu.addItem(.separator())
-        menu.addItem(doubleShiftItem)
-        menu.addItem(item("Settings…", #selector(openSettings), key: ","))
-        menu.addItem(.separator())
-        menu.addItem(item("Quit Hidwint", #selector(quit), key: "q"))
-        statusItem.menu = menu
-        refresh()
-    }
-
-    private func refresh() {
-        doubleShiftItem.state = settings.load().isDoubleShiftEnabled ? .on : .off
-        if permission.isTrusted {
-            statusLine.title = "Hidwint is active"
-            statusLine.action = nil
-        } else {
-            statusLine.title = "Grant Accessibility Access…"
-            statusLine.target = self
-            statusLine.action = #selector(grantAccess)
+    /// A short spin of the fan — feedback that Hidwint switched the layout.
+    public func spin() {
+        spinTimer?.invalidate()
+        var frame = 0
+        let frames = 8
+        spinTimer = Timer.scheduledTimer(withTimeInterval: 0.035, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                frame += 1
+                let angle = CGFloat(frame) / CGFloat(frames) * (.pi / 2)
+                self.updateIcon(rotation: frame >= frames ? 0 : angle)
+                if frame >= frames {
+                    self.spinTimer?.invalidate()
+                    self.spinTimer = nil
+                }
+            }
         }
     }
 
-    private func item(_ title: String, _ action: Selector, key: String) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
-        item.target = self
-        return item
+    /// Re-draws the icon (dimmed when paused).
+    public func updateIcon(rotation: CGFloat = 0) {
+        statusItem.button?.image = MenuBarIcon.image(rotation: rotation, isActive: settings.load().isEnabled)
     }
 
-    @objc private func toggleDoubleShift() {
-        settings.update { $0.isDoubleShiftEnabled.toggle() }
+    private func configureButton() {
+        guard let button = statusItem.button else { return }
+        button.target = self
+        button.action = #selector(togglePanel)
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        updateIcon()
     }
 
-    @objc private func openSettings() {
-        onOpenSettings()
+    private func configurePopover() {
+        popover.behavior = .transient
+        popover.delegate = self
+        popover.animates = true
+        popover.contentViewController = NSHostingController(rootView: MenuBarPanel(viewModel: viewModel))
     }
 
-    @objc private func grantAccess() {
-        permission.requestAccess()
+    @objc private func togglePanel() {
+        if popover.isShown {
+            popover.performClose(nil)
+            return
+        }
+        guard let button = statusItem.button else { return }
+        // Read the frontmost app before Hidwint activates itself.
+        viewModel.refresh()
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        NSApp.activate(ignoringOtherApps: true)
+        popover.contentViewController?.view.window?.makeKey()
     }
+}
 
-    @objc private func quit() {
-        NSApp.terminate(nil)
+extension MenuBarController: NSPopoverDelegate {
+    public func popoverDidClose(_ notification: Notification) {
+        updateIcon()
     }
 }

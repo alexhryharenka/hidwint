@@ -32,9 +32,16 @@ final class AppContainer {
     }
 
     func start() {
-        menuBar = MenuBarController(settings: settings, permission: permission) { [settingsWindow] in
+        let panel = MenuBarPanelViewModel(
+            repository: settings, layouts: inputSources, switcher: inputSources,
+            apps: WorkspaceRunningAppsProvider(), permission: permission)
+        let menuBar = MenuBarController(
+            viewModel: panel, settings: settings, layoutChanges: inputSources
+        ) { [settingsWindow] in
             settingsWindow.show()
         }
+        coordinator.onSwitch = { [weak menuBar] in menuBar?.spin() }
+        self.menuBar = menuBar
         coordinator.setCurrentApp(bundleID: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         appObserver.start { [coordinator] bundleID in
             coordinator.handleAppActivated(bundleID: bundleID)

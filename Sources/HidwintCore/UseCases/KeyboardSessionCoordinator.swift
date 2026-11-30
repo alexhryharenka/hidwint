@@ -17,6 +17,8 @@ public final class KeyboardSessionCoordinator {
 
     private var isConverting = false
     public private(set) var currentBundleID: String?
+    /// Called after any automatic or Double-Shift switch (e.g. to animate the menu bar icon).
+    public var onSwitch: (@MainActor () -> Void)?
 
     public init(
         buffer: WordBuffer,
@@ -39,14 +41,14 @@ public final class KeyboardSessionCoordinator {
     }
 
     public func handle(_ event: KeyEvent, at time: TimeInterval) {
-        guard !isConverting else { return }
+        let current = settings.load()
+        guard current.isEnabled, !isConverting else { return }
 
         if handleUndo(event) { return }
         trackWord(event)
 
-        let current = settings.load()
-        if case .character(_, " ") = event, current.isAutoSwitchEnabled {
-            autoSwitch.execute(bundleID: currentBundleID)
+        if case .character(_, " ") = event, current.isAutoSwitchEnabled, autoSwitch.execute(bundleID: currentBundleID) {
+            onSwitch?()
         }
         if doubleShift.handle(event, at: time), current.isDoubleShiftEnabled {
             Task { await convert() }
@@ -63,7 +65,7 @@ public final class KeyboardSessionCoordinator {
         buffer.reset()
         autoSwitch.forgetLastCorrection()
         logger.debug("Activated \(bundleID)")
-        if applyAppLayout.execute(bundleID: bundleID) {
+        if settings.load().isEnabled, applyAppLayout.execute(bundleID: bundleID) {
             logger.debug("Applied app layout rule for \(bundleID)")
         }
     }
@@ -111,8 +113,10 @@ public final class KeyboardSessionCoordinator {
         let wordLength = buffer.lastWord?.strokes.count ?? 0
         if convertLastWord.execute() {
             logger.debug("Converted last word (\(wordLength) keys)")
+            onSwitch?()
         } else if await convertSelection.execute() {
             logger.debug("Converted selection")
+            onSwitch?()
         } else {
             logger.debug("Double Shift: nothing to convert (word buffer: \(wordLength) keys)")
         }
