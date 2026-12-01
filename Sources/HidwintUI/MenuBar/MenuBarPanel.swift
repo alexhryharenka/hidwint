@@ -33,6 +33,13 @@ struct MenuBarPanel: View {
                 isOn: binding(\.isAutoSwitchEnabled) { viewModel.setAutoSwitch($0) })
             Divider().padding(.leading, 40)
             PanelToggleRow(
+                symbol: "bolt", title: "Switch mid-word",
+                subtitle: "ghbd → прив right away",
+                isOn: binding(\.isMidWordSwitchEnabled) { viewModel.setMidWordSwitch($0) }
+            )
+            .disabled(!viewModel.settings.isAutoSwitchEnabled)
+            Divider().padding(.leading, 40)
+            PanelToggleRow(
                 symbol: "shift", title: "Double Shift",
                 subtitle: "Convert the last word or selection",
                 isOn: binding(\.isDoubleShiftEnabled) { viewModel.setDoubleShift($0) })

@@ -11,6 +11,7 @@ public final class KeyboardSessionCoordinator {
     private let convertLastWord: ConvertLastWordUseCase
     private let convertSelection: ConvertSelectionUseCase
     private let autoSwitch: AutoSwitchUseCase
+    private let midWordSwitch: MidWordSwitchUseCase
     private let applyAppLayout: ApplyAppLayoutUseCase
     private let settings: SettingsRepository
     private let logger: Logging
@@ -26,6 +27,7 @@ public final class KeyboardSessionCoordinator {
         convertLastWord: ConvertLastWordUseCase,
         convertSelection: ConvertSelectionUseCase,
         autoSwitch: AutoSwitchUseCase,
+        midWordSwitch: MidWordSwitchUseCase,
         applyAppLayout: ApplyAppLayoutUseCase,
         settings: SettingsRepository,
         logger: Logging
@@ -35,6 +37,7 @@ public final class KeyboardSessionCoordinator {
         self.convertLastWord = convertLastWord
         self.convertSelection = convertSelection
         self.autoSwitch = autoSwitch
+        self.midWordSwitch = midWordSwitch
         self.applyAppLayout = applyAppLayout
         self.settings = settings
         self.logger = logger
@@ -47,16 +50,28 @@ public final class KeyboardSessionCoordinator {
         forgetCorrectionUnlessShift(event)
         trackWord(event)
 
-        if case .character(_, " ") = event, current.isAutoSwitchEnabled, autoSwitch.execute(bundleID: currentBundleID) {
+        if case let .character(_, characters) = event, current.isAutoSwitchEnabled,
+            switchAutomatically(afterTyping: characters, settings: current)
+        {
             onSwitch?()
         }
         guard doubleShift.handle(event, at: time) else { return }
         if autoSwitch.canUndo {
             // Double Shift right after an automatic correction = "that was wrong, put it back".
             if autoSwitch.undoLastCorrection() { onSwitch?() }
+        } else if midWordSwitch.canUndo {
+            if midWordSwitch.undo() { onSwitch?() }
         } else if current.isDoubleShiftEnabled {
             Task { await convert() }
         }
+    }
+
+    /// Space: fix the finished word (unless the user put it back); any other key: maybe switch mid-word.
+    private func switchAutomatically(afterTyping characters: String, settings: AppSettings) -> Bool {
+        if characters == " " {
+            return !midWordSwitch.finishWord() && autoSwitch.execute(bundleID: currentBundleID)
+        }
+        return settings.isMidWordSwitchEnabled && midWordSwitch.execute(bundleID: currentBundleID)
     }
 
     /// Remembers the frontmost app without applying its layout rule (used at launch).

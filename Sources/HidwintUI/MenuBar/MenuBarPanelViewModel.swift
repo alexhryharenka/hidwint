@@ -87,6 +87,7 @@ public final class MenuBarPanelViewModel: ObservableObject {
 
     func setEnabled(_ enabled: Bool) { update { $0.isEnabled = enabled } }
     func setAutoSwitch(_ enabled: Bool) { update { $0.isAutoSwitchEnabled = enabled } }
+    func setMidWordSwitch(_ enabled: Bool) { update { $0.isMidWordSwitchEnabled = enabled } }
     func setDoubleShift(_ enabled: Bool) { update { $0.isDoubleShiftEnabled = enabled } }
 
     /// "Auto-correct in <app>" switch: on = remove the app from the exclusion list.

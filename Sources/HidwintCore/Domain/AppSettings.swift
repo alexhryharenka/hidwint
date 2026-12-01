@@ -13,6 +13,8 @@ public struct AppSettings: Sendable, Codable, Equatable {
     public var appRules: [AppLayoutRule]
     /// Fix words typed in the wrong layout as soon as a space is typed.
     public var isAutoSwitchEnabled: Bool
+    /// Fix a word and switch the layout while it is still being typed, once the prefix is certain.
+    public var isMidWordSwitchEnabled: Bool
     /// Bundle IDs (or prefixes ending with `*`) where automatic switching never happens.
     public var autoSwitchExcludedApps: [String]
     /// Words (lowercased, as typed) that must never be auto-corrected.
@@ -34,6 +36,7 @@ public struct AppSettings: Sendable, Codable, Equatable {
         preferredCyrillicLayout: LayoutID? = nil,
         appRules: [AppLayoutRule] = [],
         isAutoSwitchEnabled: Bool = true,
+        isMidWordSwitchEnabled: Bool = false,
         autoSwitchExcludedApps: [String] = AppSettings.defaultExcludedApps,
         autoSwitchExceptions: [String] = [],
         disabledLanguages: Set<Language> = [],
@@ -45,6 +48,7 @@ public struct AppSettings: Sendable, Codable, Equatable {
         self.preferredCyrillicLayout = preferredCyrillicLayout
         self.appRules = appRules
         self.isAutoSwitchEnabled = isAutoSwitchEnabled
+        self.isMidWordSwitchEnabled = isMidWordSwitchEnabled
         self.autoSwitchExcludedApps = autoSwitchExcludedApps
         self.autoSwitchExceptions = autoSwitchExceptions
         self.disabledLanguages = disabledLanguages
@@ -65,6 +69,8 @@ public struct AppSettings: Sendable, Codable, Equatable {
             appRules: try container.decodeIfPresent([AppLayoutRule].self, forKey: .appRules) ?? [],
             isAutoSwitchEnabled: try container.decodeIfPresent(Bool.self, forKey: .isAutoSwitchEnabled)
                 ?? defaults.isAutoSwitchEnabled,
+            isMidWordSwitchEnabled: try container.decodeIfPresent(Bool.self, forKey: .isMidWordSwitchEnabled)
+                ?? defaults.isMidWordSwitchEnabled,
             autoSwitchExcludedApps: try container.decodeIfPresent([String].self, forKey: .autoSwitchExcludedApps)
                 ?? defaults.autoSwitchExcludedApps,
             autoSwitchExceptions: try container.decodeIfPresent([String].self, forKey: .autoSwitchExceptions) ?? [],

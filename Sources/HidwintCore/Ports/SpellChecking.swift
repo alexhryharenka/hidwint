@@ -10,3 +10,10 @@ public protocol SpellChecking: AnyObject {
 public protocol SecureInputChecking: AnyObject {
     var isSecureInputActive: Bool { get }
 }
+
+/// Whether a language has words starting with a prefix (`прив` → yes, `ghbd` → no in English).
+@MainActor
+public protocol PrefixChecking: AnyObject {
+    /// `true`/`false` when a dictionary for `language` exists, `nil` when it does not.
+    func hasWords(startingWith prefix: String, in language: Language) -> Bool?
+}

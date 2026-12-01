@@ -68,6 +68,10 @@ public final class SettingsViewModel: ObservableObject {
         update { $0.isAutoSwitchEnabled = enabled }
     }
 
+    public func setMidWordSwitchEnabled(_ enabled: Bool) {
+        update { $0.isMidWordSwitchEnabled = enabled }
+    }
+
     // MARK: Automatic switching: excluded apps and exceptions
 
     /// Display name for an exclusion pattern (`com.jetbrains.*` → "JetBrains IDEs").

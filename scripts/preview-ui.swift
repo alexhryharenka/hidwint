@@ -7,7 +7,7 @@ import HidwintUI
 @MainActor final class PreviewSettings: SettingsRepository {
     var value = AppSettings(appRules: [
         AppLayoutRule(bundleID: "com.apple.Terminal", appName: "Terminal", layoutID: "com.apple.keylayout.ABC")
-    ], autoSwitchExceptions: ["ghbdtn", "rjn"])
+    ], isMidWordSwitchEnabled: true, autoSwitchExceptions: ["ghbdtn", "rjn"])
     func load() -> AppSettings { value }
     func save(_ settings: AppSettings) { value = settings }
 }
@@ -96,14 +96,14 @@ MainActor.assumeIsolated {
     do {
         for dark in [true, false] {
             let suffix = dark ? "dark" : "light"
-            try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 370), dark: dark, to: output.appendingPathComponent("panel-\(suffix).png"))
+            try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 412), dark: dark, to: output.appendingPathComponent("panel-\(suffix).png"))
             try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("settings-\(suffix).png"))
             try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM, showingLanguages: true), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("languages-\(suffix).png"))
             try snapshot(HidwintViews.languageEditor(languagesVM, language: .belarusian), size: NSSize(width: 520, height: 560), dark: dark, to: output.appendingPathComponent("language-editor-\(suffix).png"))
         }
         permission.isTrusted = false
         panel.refresh()
-        try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 460), dark: true, to: output.appendingPathComponent("panel-no-access.png"))
+        try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 514), dark: true, to: output.appendingPathComponent("panel-no-access.png"))
         print("✓ previews in \(output.path)")
     } catch {
         print("preview failed: \(error)")

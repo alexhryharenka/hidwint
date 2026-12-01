@@ -191,6 +191,31 @@ Scoring says which candidate is best; `AutoCorrectionPolicy` decides whether to 
 Undo is explicit: **double Shift right after a correction** restores the typed text, switches the
 layout back and adds the word to exceptions. A plain Backspace stays a plain Backspace.
 
+### Switching mid-word (optional)
+
+With *Switch mid-word* on, `MidWordSwitchUseCase` runs after every key of a word (keys 4–14), so the
+rest of a long word is typed in the right layout. A prefix is not a word, so it is scored by a second
+`LanguageDetector` built from **prefix rules**:
+
+| Rule | Signal |
+|---|---|
+| `PrefixCompletionRule` | the dictionary knows words starting with it (`прив` → yes, `ghbd` in English → no), through the `PrefixChecking` port (`NSSpellChecker` completions) |
+| `PrefixMarkerRule` | marker words it starts (`трэб` → `трэба`); letter/sequence markers count only partly, so `еў` alone never makes Belarusian a target |
+| `PrefixForbiddenRule` | letters the language lacks, punctuation inside the word (`j,ob`) |
+
+`MidWordPolicy` is far stricter than the Space policy: the text on screen must be impossible in every
+language it can be read as (a score of exactly 0 — no dictionary, no marker — is "no evidence", not
+"possible"); the target must be backed by a dictionary or a marker word; and no second target may be
+within `midWordAmbiguityMargin` (Russian vs. Ukrainian). The guards are the usual ones plus
+`ExceptionPrefixGuard`. The layout is switched **before** the prefix is retyped, at most once per word.
+Double Shift until the next word puts the whole word back and makes it an exception; that word is then
+left alone at the Space too.
+
+`scripts/calibrate-midword.sh` measures it on the real dictionaries and layouts of the Mac: every word
+typed in its own layout must never switch, and typed in the other script's layouts it should switch to its
+own language. On BY/EN/PL/RU: 0 false switches in ~1,100 regular words, 100 % precision over ~1,900
+switches, at the 4th key on average; with rare English words from `/usr/share/dict` 1 false switch in 1,000.
+
 ## 6. Double Shift
 
 `DoubleShiftDetector` recognises two short Shift taps (each shorter than `shiftTapMaxHold`, gap

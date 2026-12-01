@@ -40,6 +40,7 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
 | | |
 |---|---|
 | **Automatikmodus** | Nach einem Leerzeichen wird ein im falschen Layout getipptes Wort neu geschrieben und das Layout umgeschaltet. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Wechsel mitten im Wort** | Optional: nicht auf das Leerzeichen warten. Sobald die ersten Buchstaben sicher im falschen Layout sind, werden sie korrigiert und das Layout gewechselt — der Rest eines langen Wortes kommt gleich richtig: `ghbd` → `прив`, dann `етствую`. Gemessen mit den Wörterbüchern dieses Macs: keine Fehlwechsel bei normalen Wörtern, nach etwa 4 Tasten. |
 | **Doppel-Shift** | Zweimal Shift wandelt das letzte Wort oder den markierten Text um. Direkt nach einer automatischen Korrektur **macht** Doppel-Shift sie **rückgängig** und merkt sich das Wort als Ausnahme. |
 | **Jede Sprache** | Die Sprachen kommen aus den aktiven Eingabequellen deines Macs. Füge *German* in den Systemeinstellungen hinzu – und Hidwint kann Deutsch. Vorlagen für 14 Sprachen, eigene Regeln und eigene Sprachen im Tab *Languages*. |
 | **Nahe Sprachen** | Unterscheidet nicht nur Latein und Kyrillisch, sondern auch **Belarussisch und Russisch**, **Polnisch und Englisch** – anhand von Rechtschreibung, Buchstaben und Sprachmarkern. |
@@ -87,6 +88,7 @@ scripts/install.sh          # bauen, nach /Applications kopieren, starten
 scripts/build.sh test       # nur Tests
 scripts/preview-ui.sh       # UI-Bildschirmfotos nach build/previews
 scripts/make-icon.sh        # Symbol aus dem Code neu erzeugen
+scripts/calibrate-midword.sh  # Genauigkeit des Wechsels mitten im Wort mit echten Wörterbüchern
 swift format lint --recursive Sources Tests
 ```
 
@@ -124,6 +126,7 @@ docs/                Architektur, Bildschirmfotos
 
 - [x] Beliebige Sprachen: macOS-Eingabequellen, Vorlagen und eigene Sprachen mit eigenen Regeln
 - [ ] Buchstaben über Tottasten (`´` + `a` → `á`)
+- [x] Wechsel mitten im Wort, ohne auf das Leerzeichen zu warten
 - [ ] Korrektur auch bei Return / Tab, nicht nur bei Leerzeichen
 - [ ] Polnische Buchstaben über ⌥ in Polish Pro
 - [ ] Marker-Editor in den Einstellungen

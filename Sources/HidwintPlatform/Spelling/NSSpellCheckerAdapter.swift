@@ -3,7 +3,7 @@ import HidwintCore
 
 /// Dictionary lookups through the system spellchecker, with a small cache (words repeat a lot).
 @MainActor
-public final class NSSpellCheckerAdapter: SpellChecking {
+public final class NSSpellCheckerAdapter: SpellChecking, PrefixChecking {
     private struct Key: Hashable {
         let word: String
         let language: Language
@@ -14,6 +14,7 @@ public final class NSSpellCheckerAdapter: SpellChecking {
     private let checker = NSSpellChecker.shared
     private let availableLanguages: Set<String>
     private var cache: [Key: Bool] = [:]
+    private var prefixCache: [Key: Bool] = [:]
 
     public init() {
         availableLanguages = Set(NSSpellChecker.shared.availableLanguages)
@@ -30,6 +31,20 @@ public final class NSSpellCheckerAdapter: SpellChecking {
         if cache.count >= Self.maxCacheSize { cache.removeAll(keepingCapacity: true) }
         cache[key] = isValid
         return isValid
+    }
+
+    public func hasWords(startingWith prefix: String, in language: Language) -> Bool? {
+        guard let code = dictionaryCode(for: language) else { return nil }
+        let key = Key(word: prefix, language: language)
+        if let cached = prefixCache[key] { return cached }
+
+        let range = NSRange(location: 0, length: (prefix as NSString).length)
+        let completions = checker.completions(
+            forPartialWordRange: range, in: prefix, language: code, inSpellDocumentWithTag: 0)
+        let hasWords = !(completions ?? []).isEmpty || isValidWord(prefix, in: language) == true
+        if prefixCache.count >= Self.maxCacheSize { prefixCache.removeAll(keepingCapacity: true) }
+        prefixCache[key] = hasWords
+        return hasWords
     }
 
     /// The installed dictionary for a language (`ru`, `pt_BR`, `en_US`…), or `nil` if there is none.

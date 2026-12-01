@@ -28,6 +28,14 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
                 policy: AutoCorrectionPolicy(guards: [MinLengthGuard()]),
                 context: ContextTracker(), typer: typer, switcher: switcher, settings: self.settings,
                 logger: SilentLogger())
+            let midWordSwitch = MidWordSwitchUseCase(
+                buffer: buffer, layouts: provider,
+                detector: LanguageDetector(rules: [
+                    PrefixCompletionRule(prefixes: spellChecker), PrefixMarkerRule(profiles: profiles),
+                    PrefixForbiddenRule(profiles: profiles),
+                ]),
+                policy: MidWordPolicy(guards: [ExceptionPrefixGuard()]), typer: typer, switcher: switcher,
+                settings: self.settings, logger: SilentLogger())
             coordinator = KeyboardSessionCoordinator(
                 buffer: buffer,
                 doubleShift: DoubleShiftDetector(),
@@ -37,6 +45,7 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
                     reader: FakeSelectionReader(selection: selection), replacer: replacer, layouts: provider,
                     targetChooser: chooser, switcher: switcher),
                 autoSwitch: autoSwitch,
+                midWordSwitch: midWordSwitch,
                 applyAppLayout: ApplyAppLayoutUseCase(settings: self.settings, layouts: provider, switcher: switcher),
                 settings: self.settings,
                 logger: SilentLogger())
@@ -123,6 +132,45 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             fixture.coordinator.handleAppActivated(bundleID: "com.apple.Terminal")
             expect(fixture.buffer.lastWord == nil)
             expectEqual(fixture.switcher.selected, [TestLayouts.russianID])
+        },
+        TestCase("mid-word: the beginning is fixed once, the rest is typed in the new layout") {
+            let fixture = Fixture(settings: AppSettings(isMidWordSwitchEnabled: true))
+            fixture.type("ghbdtn ")
+            expectEqual(fixture.typer.actions, [.delete(4), .type("прив")])
+            expectEqual(fixture.provider.currentLayoutID, TestLayouts.russianID)
+        },
+        TestCase("mid-word: off by default, the word waits for the space") {
+            let fixture = Fixture(settings: AppSettings())
+            fixture.type("ghbd")
+            expectEqual(fixture.typer.actions, [])
+        },
+        TestCase("mid-word: a fine word and a short prefix are left alone") {
+            let fixture = Fixture(settings: AppSettings(isMidWordSwitchEnabled: true))
+            fixture.type("hello ghb")
+            expectEqual(fixture.typer.actions, [])
+        },
+        TestCase("mid-word: English typed in the Russian layout goes back to ABC") {
+            let fixture = Fixture(settings: AppSettings(isMidWordSwitchEnabled: true))
+            fixture.switcher.select(TestLayouts.russianID)
+            fixture.type("hello")
+            expectEqual(fixture.typer.actions, [.delete(4), .type("hell")])
+            expectEqual(fixture.provider.currentLayoutID, TestLayouts.abcID)
+        },
+        TestCase("mid-word: double Shift puts the word back and it becomes an exception") {
+            let fixture = Fixture(settings: AppSettings(isMidWordSwitchEnabled: true))
+            fixture.type("ghbdtn")
+            await fixture.doubleShift()
+            expectEqual(fixture.typer.actions.suffix(2), [.delete(6), .type("ghbdtn")])
+            expectEqual(fixture.provider.currentLayoutID, TestLayouts.abcID)
+            fixture.type(" ")
+            expectEqual(fixture.typer.actions.count, 4)
+            expectEqual(fixture.settings.settings.autoSwitchExceptions, ["ghbdtn"])
+        },
+        TestCase("mid-word: an exception that starts with the prefix stops the switch") {
+            let fixture = Fixture(
+                settings: AppSettings(isMidWordSwitchEnabled: true, autoSwitchExceptions: ["ghbdtn"]))
+            fixture.type("ghbdtn")
+            expectEqual(fixture.typer.actions, [])
         },
     ]
 }

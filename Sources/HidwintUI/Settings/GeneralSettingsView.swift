@@ -20,6 +20,13 @@ struct GeneralSettingsView: View {
                         "After a space, a word typed in the wrong layout is retyped and the layout switched. "
                             + "Press Shift twice right away to undo.")
                 }
+                Toggle(isOn: boolBinding(\.isMidWordSwitchEnabled) { viewModel.setMidWordSwitchEnabled($0) }) {
+                    Text("Switch mid-word")
+                    Text(
+                        "Don't wait for the space: once the first letters are certainly in the wrong layout "
+                            + "(ghbd → прив), fix them and type the rest of the word in the right one.")
+                }
+                .disabled(!viewModel.settings.isAutoSwitchEnabled)
                 Toggle(isOn: boolBinding(\.isDoubleShiftEnabled) { viewModel.setDoubleShiftEnabled($0) }) {
                     Text("Double Shift")
                     Text("Press Shift twice to convert the last word or the selected text.")

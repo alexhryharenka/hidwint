@@ -40,6 +40,7 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
 | | |
 |---|---|
 | **Mode automatique** | Après une espace, un mot tapé dans la mauvaise disposition est retapé et la disposition est changée. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Changement en cours de mot** | En option : sans attendre l'espace. Dès que les premières lettres sont à coup sûr dans la mauvaise disposition, elles sont corrigées et la disposition change, et la suite d'un long mot s'écrit correctement : `ghbd` → `прив`, puis `етствую`. Mesuré avec les dictionnaires de ce Mac : aucun faux changement sur des mots courants, vers la 4ᵉ touche. |
 | **Double Maj** | Appuyez deux fois sur Maj pour convertir le dernier mot ou le texte sélectionné. Juste après une correction automatique, le double Maj l'**annule** et retient le mot comme exception. |
 | **Toute langue** | Les langues viennent des méthodes de saisie activées sur votre Mac. Ajoutez *French* dans les Réglages Système et Hidwint connaît le français. Préréglages pour 14 langues, règles et langues personnalisées dans l'onglet *Languages*. |
 | **Langues proches** | Distingue non seulement le latin et le cyrillique, mais aussi **le biélorusse du russe** et **le polonais de l'anglais**, grâce à l'orthographe, aux lettres et aux marqueurs de langue. |
@@ -87,6 +88,7 @@ scripts/install.sh          # compile, copie dans /Applications et lance l'app
 scripts/build.sh test       # tests uniquement
 scripts/preview-ui.sh       # captures de l'interface dans build/previews
 scripts/make-icon.sh        # régénère l'icône à partir du code
+scripts/calibrate-midword.sh  # précision du changement en cours de mot sur de vrais dictionnaires
 swift format lint --recursive Sources Tests
 ```
 
@@ -124,6 +126,7 @@ docs/                architecture, captures
 
 - [x] N'importe quelle langue : méthodes de saisie de macOS, préréglages et langues personnalisées
 - [ ] Lettres avec touches mortes (`´` + `a` → `á`)
+- [x] Changement en cours de mot, sans attendre l'espace
 - [ ] Corriger aussi avec Retour / Tab, pas seulement avec l'espace
 - [ ] Lettres polonaises avec ⌥ dans Polish Pro
 - [ ] Éditeur de marqueurs dans les réglages

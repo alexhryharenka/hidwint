@@ -76,7 +76,7 @@ final class InMemorySettingsRepository: SettingsRepository {
 
 /// Tiny dictionaries; Belarusian has none, like on macOS.
 @MainActor
-final class FakeSpellChecker: SpellChecking {
+final class FakeSpellChecker: SpellChecking, PrefixChecking {
     var words: [Language: Set<String>] = [
         .english: ["hello", "dog", "it", "the", "jest", "world", "in", "on", "to", "so", "no", "a", "yes"],
         // macOS's Russian dictionary really accepts гэта.
@@ -86,6 +86,10 @@ final class FakeSpellChecker: SpellChecking {
 
     func isValidWord(_ word: String, in language: Language) -> Bool? {
         words[language].map { $0.contains(word) }
+    }
+
+    func hasWords(startingWith prefix: String, in language: Language) -> Bool? {
+        words[language].map { $0.contains { $0.hasPrefix(prefix) } }
     }
 }
 

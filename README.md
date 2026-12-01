@@ -56,6 +56,7 @@ that spins every time it switches your keyboard.
 | | |
 |---|---|
 | **Automatic mode** | After a space, a word typed in the wrong layout is retyped and the layout is switched. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Switch mid-word** | Optional: no need to wait for the space. Once the first letters are certainly in the wrong layout, they are fixed and the layout switched, so the rest of a long word comes out right: `ghbd` → `прив`, then `етствую`. Measured on this Mac's dictionaries: no false switches on regular words, about 4 keys in. |
 | **Double Shift** | Press Shift twice to convert the last word, or the selected text if nothing was just typed. Right after an automatic correction, double Shift **undoes** it and remembers the word as an exception. |
 | **Any language** | Languages are taken from the input sources enabled on your Mac. Add *German* in System Settings and Hidwint knows German — no list to maintain. |
 | **Presets** | Ready-made rules for Belarusian, Czech, Dutch, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Swedish, Turkish and Ukrainian. Any language with a macOS dictionary works even without one. |
@@ -105,6 +106,7 @@ Other targets:
 scripts/build.sh test       # unit tests only
 scripts/preview-ui.sh       # render UI screenshots to build/previews (no permissions needed)
 scripts/make-icon.sh        # regenerate Resources/AppIcon.icns from code
+scripts/calibrate-midword.sh  # precision of the mid-word switch on real dictionaries
 swift format lint --recursive Sources Tests
 ```
 
@@ -146,6 +148,7 @@ docs/                architecture notes, screenshots
 
 - [x] Any language: detected from the macOS input sources, presets, custom languages with your own rules
 - [ ] Letters typed with dead keys (`´` + `a` → `á`)
+- [x] Switch mid-word, without waiting for the space
 - [ ] Correct on Return / Tab, not only on space
 - [ ] Polish letters typed with ⌥ in Polish Pro
 - [ ] Marker editor in Settings (custom words and phrases per language)

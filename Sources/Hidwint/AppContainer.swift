@@ -109,9 +109,17 @@ final class AppContainer {
             PasteboardSelectionReader(keyboard: keyboard),
         ])
 
+        let spellChecker = NSSpellCheckerAdapter()
+        let secureInput = SecureInputService()
         let autoSwitch = AutoSwitchUseCase(
-            buffer: buffer, layouts: layouts, detector: makeLanguageDetector(profiles: languages),
-            policy: makeCorrectionPolicy(), context: ContextTracker(), typer: keyboard,
+            buffer: buffer, layouts: layouts,
+            detector: makeLanguageDetector(spellChecker: spellChecker, profiles: languages),
+            policy: makeCorrectionPolicy(secureInput: secureInput), context: ContextTracker(), typer: keyboard,
+            switcher: inputSources, settings: settings, logger: logger)
+        let midWordSwitch = MidWordSwitchUseCase(
+            buffer: buffer, layouts: layouts,
+            detector: makePrefixDetector(prefixes: spellChecker, profiles: languages),
+            policy: makeMidWordPolicy(secureInput: secureInput), typer: keyboard,
             switcher: inputSources, settings: settings, logger: logger)
 
         return KeyboardSessionCoordinator(
@@ -124,15 +132,17 @@ final class AppContainer {
                 reader: selectionReader, replacer: PasteboardSelectionReplacer(keyboard: keyboard),
                 layouts: layouts, targetChooser: targetChooser, switcher: inputSources),
             autoSwitch: autoSwitch,
+            midWordSwitch: midWordSwitch,
             applyAppLayout: ApplyAppLayoutUseCase(settings: settings, layouts: layouts, switcher: inputSources),
             settings: settings,
             logger: logger)
     }
 
     /// Signals that decide which language a word is in. Add a signal = add a rule here.
-    private static func makeLanguageDetector(profiles: LanguageProfilesProviding) -> LanguageDetector {
-        let spellChecker = NSSpellCheckerAdapter()
-        return LanguageDetector(rules: [
+    private static func makeLanguageDetector(
+        spellChecker: SpellChecking, profiles: LanguageProfilesProviding
+    ) -> LanguageDetector {
+        LanguageDetector(rules: [
             SpellCheckRule(spellChecker: spellChecker),
             MarkerRule(profiles: profiles),
             ForbiddenLetterRule(profiles: profiles),
@@ -141,6 +151,17 @@ final class AppContainer {
             ForeignWordRule(profiles: profiles),
             CommonWordRule(profiles: profiles),
             ContextRule(),
+        ])
+    }
+
+    /// Signals for the beginning of a word still being typed (switching mid-word).
+    private static func makePrefixDetector(
+        prefixes: PrefixChecking, profiles: LanguageProfilesProviding
+    ) -> LanguageDetector {
+        LanguageDetector(rules: [
+            PrefixCompletionRule(prefixes: prefixes),
+            PrefixMarkerRule(profiles: profiles),
+            PrefixForbiddenRule(profiles: profiles),
         ])
     }
 
@@ -156,10 +177,18 @@ final class AppContainer {
     }
 
     /// Reasons never to auto-correct. Add a reason = add a guard here.
-    private static func makeCorrectionPolicy() -> AutoCorrectionPolicy {
+    private static func makeCorrectionPolicy(secureInput: SecureInputChecking) -> AutoCorrectionPolicy {
         AutoCorrectionPolicy(guards: [
             MinLengthGuard(), AbbreviationGuard(), MixedCaseGuard(), DigitsGuard(), URLGuard(),
-            ExceptionListGuard(), ExcludedAppGuard(), SecureInputGuard(secureInput: SecureInputService()),
+            ExceptionListGuard(), ExcludedAppGuard(), SecureInputGuard(secureInput: secureInput),
+        ])
+    }
+
+    /// Reasons never to switch in the middle of a word.
+    private static func makeMidWordPolicy(secureInput: SecureInputChecking) -> MidWordPolicy {
+        MidWordPolicy(guards: [
+            AbbreviationGuard(), MixedCaseGuard(), DigitsGuard(), URLGuard(),
+            ExceptionPrefixGuard(), ExcludedAppGuard(), SecureInputGuard(secureInput: secureInput),
         ])
     }
 }

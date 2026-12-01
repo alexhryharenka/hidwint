@@ -53,4 +53,23 @@ public enum Tuning {
     public static let minAutoWordLength = 2
     /// How many recent words define the language of the current text.
     public static let contextWindow = 8
+
+    // MARK: Switching while typing (mid-word)
+
+    /// The dictionary knows words starting with the prefix.
+    public static let possiblePrefixScore = 1.0
+    /// The dictionary knows no word starting with the prefix.
+    public static let impossiblePrefixScore = -1.0
+    /// Letter/sequence markers in a prefix count this much: they support a target but never make one alone.
+    public static let prefixLetterMarkerFactor = 0.4
+    /// No mid-word decision before this many keys…
+    public static let midWordMinKeys = 4
+    /// …and none after this many (the Space correction takes over; saves dictionary lookups).
+    public static let midWordMaxKeys = 14
+    /// The target must be backed by a dictionary or strong markers.
+    public static let midWordMinScore = 1.0
+    /// What is on screen must be impossible in every language it can be read as.
+    public static let midWordMaxSourceScore = -1.0
+    /// Two plausible targets closer than this (Russian vs. Ukrainian) — wait for the Space.
+    public static let midWordAmbiguityMargin = 0.5
 }
