@@ -1,0 +1,242 @@
+# Hidwint — architecture
+
+This document explains what happens between a key press and a corrected word, and how the code is
+organised so that a new language, rule or OS integration is added by writing one new type.
+
+- [1. The idea](#1-the-idea)
+- [2. Layers](#2-layers)
+- [3. From key press to corrected word](#3-from-key-press-to-corrected-word)
+- [4. Language detection](#4-language-detection)
+- [5. Correction policy and guards](#5-correction-policy-and-guards)
+- [6. Double Shift](#6-double-shift)
+- [7. macOS integration](#7-macos-integration)
+- [8. Design principles](#8-design-principles)
+- [9. Extending Hidwint](#9-extending-hidwint)
+- [10. Testing](#10-testing)
+- [11. Building without Xcode](#11-building-without-xcode)
+
+## 1. The idea
+
+A keyboard layout is just a function **key → character**. A word typed in the wrong layout is
+therefore not lost: the *keys* are right, only the reading is wrong. Hidwint keeps the keys of the
+current word, re-reads them through every installed layout and asks a simple question:
+*in which language does this sequence of keys look like a real word?*
+
+Latin vs Cyrillic is the easy part. The interesting part is telling apart languages that share a
+script and most of the keys — **Belarusian vs Russian** and **Polish vs English** — and doing it with
+almost no false positives, because a wrong "correction" is worse than none.
+
+## 2. Layers
+
+Clean Architecture with four modules. Each module is compiled separately, so the dependency rule is
+enforced by the compiler, not by convention.
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ Hidwint (app)      main.swift, AppDelegate, AppContainer          │  composition root
+├───────────────────────────────┬──────────────────────────────────┤
+│ HidwintUI                     │ HidwintPlatform                  │
+│ SwiftUI views, view models,   │ adapters to macOS: CGEventTap,   │
+│ menu-bar panel, pinwheel logo │ TIS, UCKeyTranslate, AX,         │
+│                               │ NSPasteboard, NSSpellChecker,    │
+│                               │ UserDefaults, SMAppService       │
+├───────────────────────────────┴──────────────────────────────────┤
+│ HidwintCore   (imports Foundation only)                          │
+│ Domain · Ports · Conversion · Detection · Correction · Gestures · │
+│ UseCases                                                          │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+- Dependencies point down: `App → UI → Core`, `App → Platform → Core`. UI never sees Platform.
+- **Core knows nothing about macOS.** Whatever it needs from the system is a *port* — a small protocol
+  in `HidwintCore/Ports` (`KeyboardLayoutProviding`, `InputSourceSwitching`, `SpellChecking`,
+  `KeystrokeTyping`, `SelectionReading`, `SettingsRepository`, …). Platform implements them.
+- `AppContainer` is the only place that knows concrete classes; it builds the whole object graph
+  once at launch and injects everything through initialisers. There are no singletons.
+
+```
+HidwintCore/
+  Domain/       KeyStroke, KeyboardLayout, LayoutID, Language, LanguageProfile, LanguageMarker,
+                TypedWord, KeyEvent, AppSettings, Tuning, SeedLanguageProfiles
+  Ports/        protocols implemented by HidwintPlatform
+  Conversion/   LayoutConverter, SourceLayoutDetector, WordKeyClassifier, target choosers
+  Detection/    LanguageDetector, LanguageLayoutResolver, ContextTracker, Rules/
+  Correction/   AutoCorrectionPolicy, CorrectionGuard, Guards/
+  Gestures/     WordBuffer, DoubleShiftDetector
+  UseCases/     AutoSwitch, ConvertLastWord, ConvertSelection, ApplyAppLayout,
+                KeyboardSessionCoordinator
+```
+
+## 3. From key press to corrected word
+
+```
+ CGEventTap (listen-only, main run loop)
+        │  CGEvent → KeyEvent (Sendable) inside the C callback
+        ▼
+ KeyboardSessionCoordinator ───────────────┐
+        │                                  │ Shift up/down
+        ▼                                  ▼
+   WordBuffer                      DoubleShiftDetector
+   keys of the current word        two quick Shift taps
+        │ on space                         │
+        ▼                                  ▼
+ AutoSwitchUseCase                 ConvertLastWord / ConvertSelection
+   1. candidates: the keys read in every layout
+   2. LanguageDetector scores them (rules)
+   3. AutoCorrectionPolicy: margin + guards
+   4. KeystrokeTyping: ⌫ × n, type the word
+   5. InputSourceSwitching: select the layout
+        │
+        ▼
+ onSwitch → the menu-bar pinwheel spins
+```
+
+**WordBuffer** stores *key strokes*, not characters: `(keyCode, isShifted)`. A key counts as part of a
+word if it produces a letter in **any** installed layout, so `j,obq` (which is `общий` on a Russian
+keyboard) stays one word even though `,` is punctuation in ABC. The buffer resets on navigation
+keys, shortcuts, mouse clicks and app switches, so Hidwint never retypes text you have moved away
+from.
+
+**Layouts are read from the system**, not hard-coded: `UCKeyTranslateLayoutBuilder` asks macOS what
+each key produces in each enabled input source and builds a two-way `KeyboardLayout` map. Any layout
+the user installs — Polish Pro, RussianWin, Byelorussian — just works.
+
+## 4. Language detection
+
+`LanguageLayoutResolver` maps each installed layout to a `Language` (be / en / pl / ru). For a word,
+`LanguageDetector` builds one `Candidate` per layout and sums the scores of independent rules
+(**Strategy** pattern, each rule is a `LanguageScoringRule`):
+
+| Rule | Signal | Score |
+|---|---|---|
+| `SpellCheckRule` | macOS spellchecker accepts / rejects the word (en, pl, ru) | +1.0 / −0.7 |
+| `UnknownWordRule` | language without a dictionary (Belarusian) and no marker vouches for the word | −0.3 |
+| `MarkerRule` | language markers: letters (`ў`, `ą`), sequences (`дз`, `шч`, `rz`), words, phrases; strong / medium / weak | up to +1.2 |
+| `ForbiddenLetterRule` | a letter that does not exist in the language (`и` in Belarusian, `і` in Russian, `ł` in English) | −1.5 |
+| `NoVowelRule` | 2+ letters without a vowel (`ghbdtn`, `шт`) | −0.8 |
+| `CommonWordRule` | very frequent short words (`in`, `a`, `і`, `w`, `не`) | +0.8 |
+| `ForeignWordRule` | the word is a known marker word of another language with the same script | −0.5 |
+| `ContextRule` | matches the language of the last few words | +0.3 |
+
+Example — the keys `u ' n f`:
+
+```
+ABC           u'nf   no vowel pattern, not a word            → low
+RussianWin    гэта   ru dictionary accepts it, but it is a
+                     Belarusian marker word (ForeignWordRule) → medium
+Byelorussian  гэта   strong Belarusian marker word           → high   ✔
+```
+
+Language profiles (vowels, forbidden letters, markers, common words) live in
+`SeedLanguageProfiles.swift` as plain data, so they are covered by the same unit tests as the logic.
+All weights and thresholds are in `Domain/Tuning.swift`.
+
+## 5. Correction policy and guards
+
+Scoring says which candidate is best; `AutoCorrectionPolicy` decides whether to *act*:
+
+1. Candidates whose text equals what was typed are never targets (ABC ≈ Polish Pro and
+   RussianWin ≈ Byelorussian on most keys) — this prevents RU↔BY and EN↔PL flip-flopping.
+2. The current score is the best of those identical candidates.
+3. The winner must reach `minWinningScore` and beat the current score by `autoSwitchMargin`
+   (a larger `shortWordMargin` for two-letter words).
+4. A **chain of guards** (Chain of Responsibility, `CorrectionGuard`) can veto:
+
+| Guard | Vetoes when |
+|---|---|
+| `SecureInputGuard` | a password field has Secure Input enabled |
+| `ExcludedAppGuard` | the front app is excluded (terminals, IDEs, password managers by default; `com.jetbrains.*` wildcards) |
+| `ExceptionListGuard` | the word is in the user's exceptions |
+| `MinLengthGuard` | the word is too short |
+| `DigitsGuard`, `URLGuard` | the word contains digits or looks like a URL / e-mail |
+| `AbbreviationGuard`, `MixedCaseGuard` | `NATO`, `iPhone`, `camelCase` identifiers |
+
+Undo is explicit: **double Shift right after a correction** restores the typed text, switches the
+layout back and adds the word to exceptions. A plain Backspace stays a plain Backspace.
+
+## 6. Double Shift
+
+`DoubleShiftDetector` recognises two short Shift taps (each shorter than `shiftTapMaxHold`, gap
+shorter than `doubleShiftMaxGap`). Then:
+
+- right after an automatic correction → undo it;
+- a word was just typed → `ConvertLastWordUseCase` retypes it in the opposite script;
+- otherwise → `ConvertSelectionUseCase` converts the selection.
+
+The selection is read by a composite `FallbackSelectionReader`: first Accessibility
+(`kAXSelectedText`, trusted only when the element reports a selected range), then a ⌘C round trip
+for apps with poor AX support (Chromium, Electron). The result is pasted with ⌘V, and the user's
+clipboard is snapshotted and restored. Temporary pasteboard items are marked
+`org.nspasteboard.TransientType` so clipboard managers ignore them.
+
+## 7. macOS integration
+
+| Concern | API | Adapter |
+|---|---|---|
+| Global key events | `CGEvent.tapCreate` (listen-only) | `CGEventTapKeySource`, `KeyEventDecoder` |
+| Retyping | synthetic `CGEvent`s, tagged via `eventSourceUserData` so Hidwint ignores its own events | `SyntheticKeyboard` |
+| Layouts | Text Input Sources + `UCKeyTranslate` | `TISInputSourceService`, `UCKeyTranslateLayoutBuilder` |
+| Selection | Accessibility API, `NSPasteboard` | `AccessibilitySelectionReader`, `Pasteboard*` |
+| Spelling | `NSSpellChecker` (cached) | `NSSpellCheckerAdapter` |
+| Password fields | `IsSecureEventInputEnabled` | `SecureInputService` |
+| Front app | `NSWorkspace` notifications | `WorkspaceAppObserver` |
+| Settings | `UserDefaults`, JSON, tolerant decoding | `UserDefaultsSettingsRepository` |
+| Launch at login | `SMAppService` | `LoginItemService` |
+| Logs | `os.Logger` (never logs typed text) | `OSLogger` |
+
+**Concurrency.** Swift 6 strict concurrency. The event tap runs on the main run loop; the C callback
+converts the `CGEvent` to a `Sendable` `KeyEvent` and only then enters `MainActor.assumeIsolated`.
+Orchestration classes are `@MainActor final class`, values are `Sendable` structs and enums.
+
+**Permissions.** The app is signed with a designated requirement bound to the bundle identifier,
+so the Accessibility grant survives rebuilds.
+
+## 8. Design principles
+
+- **SOLID.** One responsibility per type; new behaviour = new type behind an existing protocol;
+  small protocols; dependencies injected through `init`.
+- **Patterns in use:** Strategy (scoring rules), Chain of Responsibility (guards), Adapter (every
+  Platform type wraps one OS API), Repository (settings), Use case (one `execute` per scenario),
+  Composite (selection readers), Composition Root (`AppContainer`), MVVM (SwiftUI).
+- **No magic numbers** — every timing and threshold is in `Tuning`.
+- **Privacy first** — only the current word lives in memory; typed text is never logged or stored.
+- **Readable code** — one primary type per file, short functions, doc comments on public API,
+  `swift format` with a checked-in configuration.
+
+## 9. Extending Hidwint
+
+**A new language** (e.g. Ukrainian)
+1. Add a case to `Language` and its script.
+2. Add a `LanguageProfile` to `SeedLanguageProfiles` (vowels, forbidden letters, markers, common words).
+3. Teach `LanguageLayoutResolver` the layout name.
+4. Add tests. Nothing else changes — the rules read profiles, not language names.
+
+**A new scoring rule** — conform to `LanguageScoringRule`, test it, register it in
+`AppContainer.makeLanguageDetector()`.
+
+**A new guard** — conform to `CorrectionGuard`, test it, register it in
+`AppContainer.makeCorrectionPolicy()`.
+
+**A new OS integration** — declare a port in `HidwintCore/Ports`, implement it in
+`HidwintPlatform`, inject it in `AppContainer`, use a fake in tests.
+
+## 10. Testing
+
+`Tests/HidwintCoreTests` covers the whole core with hand-written fakes and test layouts built on
+**real macOS key codes** (ABC, Polish Pro, Russian, Belarusian): conversion, word buffer, double
+Shift, language detection, guards, automatic switching, undo and the coordinator. The suite uses a
+tiny in-repo harness (`Support/TestKit.swift`) so it runs with a bare `swiftc`.
+
+```bash
+scripts/build.sh test
+```
+
+Platform adapters are deliberately thin and checked by hand: TextEdit, Safari, an Electron app,
+Terminal (excluded) and a password field (ignored).
+
+## 11. Building without Xcode
+
+`scripts/build.sh` compiles each layer as its own module (`swiftc -wmo -emit-module`, Swift 6 mode,
+macOS 14 target), links the app, assembles `Hidwint.app` with `Resources/Info.plist` and the icon,
+and signs it ad hoc. The icon and the README screenshots are generated from code
+(`scripts/make-icon.sh`, `scripts/preview-ui.sh`), using the same `PinwheelGeometry` as the app.

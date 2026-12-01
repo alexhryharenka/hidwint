@@ -1,0 +1,144 @@
+<p align="center">
+  <img src="docs/screenshots/icon.png" width="128" alt="Hidwint icon">
+</p>
+
+<h1 align="center">Hidwint</h1>
+
+<p align="center">
+  <b>A tiny macOS menu-bar app that fixes text typed in the wrong keyboard layout — automatically.</b><br>
+  Belarusian · English · Polish · Russian
+</p>
+
+<p align="center">
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-orange">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-lightgrey">
+</p>
+
+---
+
+You start typing, look up — and the screen says `ghbdtn` instead of `привет`.
+Hidwint notices that the word makes no sense in the current layout, retypes it in the right one
+and switches the keyboard for you, so the rest of the sentence comes out right.
+
+The name is *hid* + *винт* (Russian/Belarusian for "propeller"): a small pinwheel in the menu bar
+that spins every time it switches your keyboard.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/panel-dark.png" width="320" alt="Menu-bar panel, dark">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/panel-light.png" width="320" alt="Menu-bar panel, light">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/settings-dark.png" width="640" alt="Settings window">
+</p>
+
+<details>
+<summary>First launch — waiting for Accessibility permission</summary>
+<p align="center"><img src="docs/screenshots/panel-no-access.png" width="320" alt="Permission card"></p>
+</details>
+
+## Features
+
+| | |
+|---|---|
+| **Automatic mode** | After a space, a word typed in the wrong layout is retyped and the layout is switched. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Double Shift** | Press Shift twice to convert the last word, or the selected text if nothing was just typed. Right after an automatic correction, double Shift **undoes** it and remembers the word as an exception. |
+| **Four languages, two scripts** | Distinguishes not only Latin vs Cyrillic, but **Belarusian vs Russian** and **Polish vs English** — by spelling, letters and language markers. |
+| **Belarusian markers** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… plus a list of typical words. macOS has no Belarusian spellchecker, so markers do the job. |
+| **Per-app layouts** | Terminal always in ABC, messenger always in Belarusian — the layout is applied when the app comes to the front. |
+| **Never in…** | Auto-correction is off by default in terminals, IDEs and password managers; one toggle adds the current app to the list. |
+| **Exceptions** | Words you never want corrected (`ok`, slang, product names). Undoing a correction adds one automatically. |
+| **Safe by design** | Ignores password fields (Secure Input), URLs, digits, abbreviations, mixed-case identifiers. The clipboard is restored after converting a selection. |
+| **Quiet** | No Dock icon, no network, no analytics. Starts at login if you want it to. |
+
+## How it decides
+
+Every finished word is turned back into the **keys** you pressed and re-read in each installed layout,
+giving one candidate per language:
+
+```
+keys:  g h b d t n
+  ABC         → "ghbdtn"   (en)
+  Polish Pro  → "ghbdtn"   (pl)
+  RussianWin  → "привет"   (ru)
+  Byelorussian→ "прівет"   (be)
+```
+
+Each candidate is scored by a set of independent rules — system spellchecker, language markers,
+letters that do not exist in the language, words without vowels, very common short words,
+the language of the previous words. The best candidate wins only if it beats what you actually typed
+by a clear margin; then a short chain of guards (password field? URL? excluded app? exception?)
+gets a final veto. Details: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
+## Requirements
+
+- macOS 14 Sonoma or newer, Apple silicon
+- Swift 6 toolchain (Command Line Tools are enough — **no Xcode project**)
+- The keyboard layouts you use, added in *System Settings → Keyboard → Input Sources*
+
+## Build & run
+
+```bash
+scripts/build.sh            # unit tests + build/Hidwint.app
+scripts/install.sh          # build, copy to /Applications, launch
+```
+
+Other targets:
+
+```bash
+scripts/build.sh test       # unit tests only
+scripts/preview-ui.sh       # render UI screenshots to build/previews (no permissions needed)
+scripts/make-icon.sh        # regenerate Resources/AppIcon.icns from code
+swift format lint --recursive Sources Tests
+```
+
+The project is compiled with plain `swiftc` (one module per layer) and signed ad hoc, so it builds
+on a machine without Xcode.
+
+### First launch
+
+Hidwint needs **Accessibility** access to see key presses and retype words:
+*System Settings → Privacy & Security → Accessibility → Hidwint*. The app picks the permission up
+within a couple of seconds — no restart needed.
+
+Opening Hidwint from Finder or Spotlight shows the Settings window, which is handy when the menu-bar
+icon is hidden behind the notch on a crowded menu bar.
+
+## Privacy
+
+- Key events are read by a **listen-only** event tap; Hidwint never delays or blocks your typing.
+- Only the current word is kept in memory, and it is dropped on the next word, app switch or click.
+- Typed text is **never logged or written to disk**. The only stored words are your own exceptions.
+- Nothing leaves your Mac: no network code at all.
+
+## Project layout
+
+```
+Sources/
+  HidwintCore/       pure Swift (Foundation only): domain, detection, correction, use cases
+  HidwintPlatform/   macOS adapters: event tap, input sources, spellchecker, pasteboard, settings
+  HidwintUI/         SwiftUI views + view models, pinwheel logo
+  Hidwint/           app entry point and composition root
+Tests/HidwintCoreTests/   unit tests for the core (fakes, real key codes)
+Resources/           Info.plist, app icon
+scripts/             build, install, icon and screenshot tools
+docs/                architecture notes, screenshots
+```
+
+## Roadmap
+
+- [ ] Correct on Return / Tab, not only on space
+- [ ] Polish letters typed with ⌥ in Polish Pro
+- [ ] Marker editor in Settings (custom words and phrases per language)
+- [ ] Phrase markers ("як справы", "dzień dobry")
+- [ ] `Package.swift` for SwiftPM / IDE indexing
+- [ ] Signed and notarized release build
+
+## License
+
+[MIT](LICENSE)
