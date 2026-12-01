@@ -72,6 +72,23 @@ Sprache der vorherigen Wörter. Der beste Kandidat gewinnt nur, wenn er das Geti
 ein Veto einlegen.
 Details: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (auf Englisch).
 
+## Herunterladen
+
+Lade `Hidwint-x.y.z.zip` unter **[Releases](https://github.com/alexhryharenka/hidwint/releases/latest)** herunter, entpacke es und ziehe
+`Hidwint.app` in den Programme-Ordner. Jede Version nennt ihre Änderungen und die SHA-256 des Zips ([CHANGELOG](CHANGELOG.md)).
+
+Die App ist noch nicht von Apple notarisiert, daher blockiert macOS den ersten Start: *Systemeinstellungen →
+Datenschutz & Sicherheit* öffnen und **Trotzdem öffnen** klicken. Danach Bedienungshilfen erlauben (siehe *Erster Start*).
+
+### Oder Claude installieren lassen
+
+Schick den Link zum Repository an [Claude Code](https://claude.com/claude-code):
+
+> Installiere Hidwint: https://github.com/alexhryharenka/hidwint
+
+Claude prüft deinen Mac, lädt die Version herunter oder baut aus dem Quellcode und führt dich durch die
+Berechtigung — nach [`install-hidwint`](.claude/skills/install-hidwint/SKILL.md).
+
 ## Voraussetzungen
 
 - macOS 14 Sonoma oder neuer, Apple Silicon

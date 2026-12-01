@@ -71,6 +71,23 @@ Hidwint заўважае, што ў бягучай раскладцы слова
 (поле пароля? URL? выключаная праграма? выключэнне?) можа накласці вета.
 Падрабязнасці — **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (па-англійску).
 
+## Спампаваць
+
+Спампуйце `Hidwint-x.y.z.zip` у **[Releases](https://github.com/alexhryharenka/hidwint/releases/latest)**, распакуйце і перанясіце `Hidwint.app`
+у «Праграмы». У кожнага рэлізу — спіс змен і SHA-256 архіва ([CHANGELOG](CHANGELOG.md)).
+
+Праграма пакуль не натарызаваная Apple, таму macOS блакуе першы запуск: адкрыйце *Сістэмныя налады →
+Прыватнасць і бяспека* і націсніце **Усё роўна адкрыць**. Потым дайце доступ Універсальнага доступу (гл. *Першы запуск*).
+
+### Або хай усталюе Claude
+
+Дашліце спасылку на рэпазіторый у [Claude Code](https://claude.com/claude-code):
+
+> Усталюй Hidwint: https://github.com/alexhryharenka/hidwint
+
+Ён праверыць Mac, спампуе рэліз або збярэ з зыходнікаў і правядзе праз дазвол —
+па інструкцыі [`install-hidwint`](.claude/skills/install-hidwint/SKILL.md).
+
 ## Патрабаванні
 
 - macOS 14 Sonoma або навейшая, Apple silicon

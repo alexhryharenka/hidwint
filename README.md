@@ -88,6 +88,23 @@ the language of the previous words. The best candidate wins only if it beats wha
 by a clear margin; then a short chain of guards (password field? URL? excluded app? exception?)
 gets a final veto. Details: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
+## Download
+
+Get `Hidwint-x.y.z.zip` from **[Releases](https://github.com/alexhryharenka/hidwint/releases/latest)**, unzip it and move `Hidwint.app` to
+Applications. Every release lists its changes and the SHA-256 of the zip ([CHANGELOG](CHANGELOG.md)).
+
+The app is not notarized by Apple yet, so macOS blocks the first launch: open *System Settings → Privacy &
+Security* and click **Open Anyway**. Then grant Accessibility (see *First launch* below).
+
+### Or let Claude install it
+
+Send the repository link to [Claude Code](https://claude.com/claude-code):
+
+> Install Hidwint: https://github.com/alexhryharenka/hidwint
+
+It checks your Mac, downloads the release or builds from source and walks you through the permission,
+following [`install-hidwint`](.claude/skills/install-hidwint/SKILL.md).
+
 ## Requirements
 
 - macOS 14 Sonoma or newer, Apple silicon
@@ -107,6 +124,7 @@ Other targets:
 scripts/build.sh test       # unit tests only
 scripts/preview-ui.sh       # render UI screenshots to build/previews (no permissions needed)
 scripts/make-icon.sh        # regenerate Resources/AppIcon.icns from code
+scripts/release.sh 0.2.0     # version → tests → zip + SHA-256 → commit + tag (see CHANGELOG.md)
 scripts/calibrate-midword.sh  # precision of the mid-word switch on real dictionaries
 swift format lint --recursive Sources Tests
 ```

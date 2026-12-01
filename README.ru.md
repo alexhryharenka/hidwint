@@ -71,6 +71,23 @@ Hidwint замечает, что в текущей раскладке слово
 (поле пароля? URL? исключённое приложение? исключение?) может наложить вето.
 Подробности — **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (на английском).
 
+## Скачать
+
+Скачайте `Hidwint-x.y.z.zip` в **[Releases](https://github.com/alexhryharenka/hidwint/releases/latest)**, распакуйте и перенесите `Hidwint.app`
+в «Программы». У каждого релиза — список изменений и SHA-256 архива ([CHANGELOG](CHANGELOG.md)).
+
+Приложение пока не нотаризовано Apple, поэтому macOS блокирует первый запуск: откройте *Системные настройки →
+Конфиденциальность и безопасность* и нажмите **Всё равно открыть**. Затем выдайте доступ Универсального доступа (см. *Первый запуск*).
+
+### Или пусть установит Claude
+
+Отправьте ссылку на репозиторий в [Claude Code](https://claude.com/claude-code):
+
+> Установи Hidwint: https://github.com/alexhryharenka/hidwint
+
+Он проверит Mac, скачает релиз или соберёт из исходников и проведёт через выдачу разрешения —
+по инструкции [`install-hidwint`](.claude/skills/install-hidwint/SKILL.md).
+
 ## Требования
 
 - macOS 14 Sonoma или новее, Apple silicon

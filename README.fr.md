@@ -72,6 +72,23 @@ nettement ce qui a été tapé ; ensuite, une chaîne de vérifications (champ d
 app exclue ? exception ?) peut opposer son veto.
 Détails : **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (en anglais).
 
+## Télécharger
+
+Récupérez `Hidwint-x.y.z.zip` dans **[Releases](https://github.com/alexhryharenka/hidwint/releases/latest)**, décompressez-le et placez `Hidwint.app`
+dans Applications. Chaque version indique ses changements et le SHA-256 du zip ([CHANGELOG](CHANGELOG.md)).
+
+L'app n'est pas encore notarisée par Apple, macOS bloque donc le premier lancement : ouvrez *Réglages Système →
+Confidentialité et sécurité* et cliquez sur **Ouvrir quand même**. Accordez ensuite l'accès Accessibilité (voir *Premier lancement*).
+
+### Ou laissez Claude l'installer
+
+Envoyez le lien du dépôt à [Claude Code](https://claude.com/claude-code) :
+
+> Installe Hidwint : https://github.com/alexhryharenka/hidwint
+
+Il vérifie votre Mac, télécharge la version ou compile depuis les sources et vous guide pour l'autorisation,
+en suivant [`install-hidwint`](.claude/skills/install-hidwint/SKILL.md).
+
 ## Prérequis
 
 - macOS 14 Sonoma ou plus récent, Apple silicon
