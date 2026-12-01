@@ -16,6 +16,11 @@
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-lightgrey">
 </p>
 
+<p align="center">
+  <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a> ·
+  <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a>
+</p>
+
 ---
 
 You start typing, look up — and the screen says `ghbdtn` instead of `привет`.
@@ -132,6 +137,7 @@ docs/                architecture notes, screenshots
 
 ## Roadmap
 
+- [ ] Any language: detected from the macOS input sources, built-in presets (Spanish, German, French, Ukrainian…), custom languages with your own rules
 - [ ] Correct on Return / Tab, not only on space
 - [ ] Polish letters typed with ⌥ in Polish Pro
 - [ ] Marker editor in Settings (custom words and phrases per language)

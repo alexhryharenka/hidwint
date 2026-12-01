@@ -1,0 +1,134 @@
+<p align="center">
+  <img src="docs/screenshots/icon.png" width="128" alt="Icono de Hidwint">
+</p>
+
+<h1 align="center">Hidwint</h1>
+
+<p align="center">
+  <b>Una pequeña app de la barra de menús de macOS que corrige automáticamente el texto escrito con la distribución de teclado equivocada.</b><br>
+  Bielorruso · inglés · polaco · ruso
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a> ·
+  <b>Español</b> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a>
+</p>
+
+---
+
+Empiezas a escribir, levantas la vista y en la pantalla pone `ghbdtn` en lugar de `привет`.
+Hidwint detecta que la palabra no tiene sentido en la distribución actual, la vuelve a escribir
+en la correcta y cambia el teclado por ti, para que el resto de la frase salga bien.
+
+El nombre viene de *hid* + *винт* («hélice» en ruso y bielorruso): un pequeño molinillo en la barra
+de menús que gira cada vez que cambia tu teclado.
+
+## Capturas
+
+<p align="center">
+  <img src="docs/screenshots/panel-dark.png" width="320" alt="Panel, modo oscuro">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/panel-light.png" width="320" alt="Panel, modo claro">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/settings-dark.png" width="640" alt="Ventana de ajustes">
+</p>
+
+## Funciones
+
+| | |
+|---|---|
+| **Modo automático** | Tras un espacio, la palabra escrita con la distribución equivocada se reescribe y se cambia la distribución. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Doble Mayúsculas** | Pulsa Shift dos veces para convertir la última palabra o el texto seleccionado. Justo después de una corrección automática, el doble Shift la **deshace** y guarda la palabra como excepción. |
+| **Cuatro idiomas, dos alfabetos** | Distingue no solo latino y cirílico, sino también **bielorruso y ruso**, **polaco e inglés**, por ortografía, letras y marcadores de idioma. |
+| **Marcadores del bielorruso** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… y una lista de palabras típicas. macOS no tiene corrector bielorruso, así que los marcadores hacen el trabajo. |
+| **Distribución por app** | Terminal siempre en ABC, el mensajero siempre en bielorruso: la distribución se aplica cuando la app pasa al frente. |
+| **Nunca en…** | La autocorrección está desactivada por defecto en terminales, IDE y gestores de contraseñas; un interruptor añade la app actual. |
+| **Excepciones** | Palabras que nunca se deben corregir. Deshacer una corrección añade la palabra automáticamente. |
+| **Seguro** | Ignora campos de contraseña (Secure Input), URL, cifras, siglas e identificadores con mayúsculas mezcladas. El portapapeles se restaura tras convertir una selección. |
+| **Discreto** | Sin icono en el Dock, sin red, sin analíticas. Se inicia al arrancar la sesión si quieres. |
+
+## Cómo decide
+
+Cada palabra terminada se convierte de nuevo en las **teclas** pulsadas y se relee con cada
+distribución instalada, lo que da un candidato por idioma:
+
+```
+teclas: g h b d t n
+  ABC          → "ghbdtn"   (en)
+  Polish Pro   → "ghbdtn"   (pl)
+  RussianWin   → "привет"   (ru)
+  Byelorussian → "прівет"   (be)
+```
+
+Varias reglas independientes puntúan a cada candidato: el corrector ortográfico del sistema,
+marcadores de idioma, letras que no existen en el idioma, palabras sin vocales, palabras cortas
+muy frecuentes y el idioma de las palabras anteriores. El mejor candidato solo gana si supera con
+claridad lo que se escribió; después, una cadena de comprobaciones (¿campo de contraseña? ¿URL?
+¿app excluida? ¿excepción?) puede vetarlo.
+Detalles: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (en inglés).
+
+## Requisitos
+
+- macOS 14 Sonoma o posterior, Apple silicon
+- Swift 6 (bastan las Command Line Tools, **sin proyecto de Xcode**)
+- Las distribuciones que uses, añadidas en *Ajustes del Sistema → Teclado → Fuentes de entrada*
+
+## Compilar y ejecutar
+
+```bash
+scripts/build.sh            # pruebas + build/Hidwint.app
+scripts/install.sh          # compila, copia a /Applications y abre la app
+```
+
+```bash
+scripts/build.sh test       # solo pruebas
+scripts/preview-ui.sh       # capturas de la interfaz en build/previews
+scripts/make-icon.sh        # regenera el icono desde el código
+swift format lint --recursive Sources Tests
+```
+
+### Primer arranque
+
+Hidwint necesita acceso de **Accesibilidad** para ver las pulsaciones y reescribir palabras:
+*Ajustes del Sistema → Privacidad y seguridad → Accesibilidad → Hidwint*. No hace falta reiniciar:
+la app detecta el permiso en un par de segundos.
+
+Al abrir Hidwint desde Finder o Spotlight aparece la ventana de ajustes, útil cuando la muesca
+de la pantalla oculta el icono en una barra de menús llena.
+
+## Privacidad
+
+- Las pulsaciones se leen con un event tap de **solo lectura**: Hidwint nunca retrasa lo que escribes.
+- En memoria solo se guarda la palabra actual, y se descarta con la siguiente palabra, al cambiar de app o al hacer clic.
+- El texto escrito **nunca se registra ni se guarda en disco**. Solo se guardan tus excepciones.
+- Nada sale de tu Mac: no hay código de red.
+
+## Estructura del proyecto
+
+```
+Sources/
+  HidwintCore/       Swift puro (solo Foundation): dominio, detección, corrección, casos de uso
+  HidwintPlatform/   adaptadores de macOS: event tap, fuentes de entrada, ortografía, portapapeles, ajustes
+  HidwintUI/         vistas SwiftUI y view models, logo del molinillo
+  Hidwint/           punto de entrada y composition root
+Tests/HidwintCoreTests/   pruebas unitarias del núcleo
+Resources/           Info.plist, icono
+scripts/             compilación, instalación, icono, capturas
+docs/                arquitectura, capturas
+```
+
+## Hoja de ruta
+
+- [ ] Cualquier idioma: detectado a partir de las fuentes de entrada de macOS, ajustes predefinidos (español, alemán, francés, ucraniano…) e idiomas propios con tus reglas
+- [ ] Corregir también con Return / Tab, no solo con espacio
+- [ ] Letras polacas con ⌥ en Polish Pro
+- [ ] Editor de marcadores en los ajustes
+- [ ] Marcadores de frases («як справы», «dzień dobry»)
+- [ ] `Package.swift` para SwiftPM
+- [ ] Versión firmada y notarizada
+
+## Licencia
+
+[MIT](LICENSE)

@@ -1,0 +1,134 @@
+<p align="center">
+  <img src="docs/screenshots/icon.png" width="128" alt="Hidwint-Symbol">
+</p>
+
+<h1 align="center">Hidwint</h1>
+
+<p align="center">
+  <b>Eine kleine macOS-Menüleisten-App, die Text, der im falschen Tastaturlayout getippt wurde, automatisch korrigiert.</b><br>
+  Belarussisch · Englisch · Polnisch · Russisch
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a> ·
+  <a href="README.es.md">Español</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a>
+</p>
+
+---
+
+Du tippst los, schaust auf – und auf dem Bildschirm steht `ghbdtn` statt `привет`.
+Hidwint merkt, dass das Wort im aktuellen Layout keinen Sinn ergibt, tippt es im richtigen Layout
+neu und schaltet die Tastatur um, damit der Rest des Satzes stimmt.
+
+Der Name kommt von *hid* + *винт* (russisch/belarussisch für „Propeller“): ein kleines Windrad in der
+Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
+
+## Bildschirmfotos
+
+<p align="center">
+  <img src="docs/screenshots/panel-dark.png" width="320" alt="Menüleisten-Panel, dunkel">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/panel-light.png" width="320" alt="Menüleisten-Panel, hell">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/settings-dark.png" width="640" alt="Einstellungsfenster">
+</p>
+
+## Funktionen
+
+| | |
+|---|---|
+| **Automatikmodus** | Nach einem Leerzeichen wird ein im falschen Layout getipptes Wort neu geschrieben und das Layout umgeschaltet. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Doppel-Shift** | Zweimal Shift wandelt das letzte Wort oder den markierten Text um. Direkt nach einer automatischen Korrektur **macht** Doppel-Shift sie **rückgängig** und merkt sich das Wort als Ausnahme. |
+| **Vier Sprachen, zwei Schriften** | Unterscheidet nicht nur Latein und Kyrillisch, sondern auch **Belarussisch und Russisch**, **Polnisch und Englisch** – anhand von Rechtschreibung, Buchstaben und Sprachmarkern. |
+| **Belarussische Marker** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… und eine Liste typischer Wörter. macOS hat keine belarussische Rechtschreibprüfung, deshalb übernehmen das die Marker. |
+| **Layout pro App** | Terminal immer in ABC, der Messenger immer auf Belarussisch – das Layout wird gesetzt, sobald die App in den Vordergrund kommt. |
+| **Nie in …** | In Terminals, IDEs und Passwortmanagern ist die Autokorrektur standardmäßig aus; ein Schalter fügt die aktuelle App hinzu. |
+| **Ausnahmen** | Wörter, die nie korrigiert werden sollen. Das Rückgängigmachen einer Korrektur fügt das Wort automatisch hinzu. |
+| **Sicher** | Ignoriert Passwortfelder (Secure Input), URLs, Ziffern, Abkürzungen und Bezeichner mit gemischter Schreibung. Die Zwischenablage wird nach dem Umwandeln einer Auswahl wiederhergestellt. |
+| **Unauffällig** | Kein Dock-Symbol, kein Netzwerk, keine Analyse. Startet auf Wunsch bei der Anmeldung. |
+
+## Wie entschieden wird
+
+Jedes fertige Wort wird zurück in die gedrückten **Tasten** übersetzt und in jedem installierten
+Layout neu gelesen – so entsteht ein Kandidat pro Sprache:
+
+```
+Tasten: g h b d t n
+  ABC          → "ghbdtn"   (en)
+  Polish Pro   → "ghbdtn"   (pl)
+  RussianWin   → "привет"   (ru)
+  Byelorussian → "прівет"   (be)
+```
+
+Unabhängige Regeln bewerten jeden Kandidaten: die Rechtschreibprüfung des Systems, Sprachmarker,
+Buchstaben, die es in der Sprache nicht gibt, Wörter ohne Vokale, sehr häufige kurze Wörter und die
+Sprache der vorherigen Wörter. Der beste Kandidat gewinnt nur, wenn er das Getippte deutlich
+übertrifft; danach kann eine Kette von Prüfungen (Passwortfeld? URL? ausgeschlossene App? Ausnahme?)
+ein Veto einlegen.
+Details: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (auf Englisch).
+
+## Voraussetzungen
+
+- macOS 14 Sonoma oder neuer, Apple Silicon
+- Swift 6 (die Command Line Tools genügen – **kein Xcode-Projekt**)
+- Die benutzten Layouts, hinzugefügt unter *Systemeinstellungen → Tastatur → Eingabequellen*
+
+## Bauen und starten
+
+```bash
+scripts/build.sh            # Tests + build/Hidwint.app
+scripts/install.sh          # bauen, nach /Applications kopieren, starten
+```
+
+```bash
+scripts/build.sh test       # nur Tests
+scripts/preview-ui.sh       # UI-Bildschirmfotos nach build/previews
+scripts/make-icon.sh        # Symbol aus dem Code neu erzeugen
+swift format lint --recursive Sources Tests
+```
+
+### Erster Start
+
+Hidwint braucht **Bedienungshilfen**-Zugriff, um Tastendrücke zu sehen und Wörter neu zu tippen:
+*Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen → Hidwint*. Ein Neustart ist nicht
+nötig – die App erkennt die Berechtigung in wenigen Sekunden.
+
+Wird Hidwint aus dem Finder oder über Spotlight geöffnet, erscheint das Einstellungsfenster – praktisch,
+wenn die Kamera-Notch das Symbol in einer vollen Menüleiste verdeckt.
+
+## Datenschutz
+
+- Tastendrücke werden über einen **reinen Lese**-Event-Tap gelesen: Hidwint verzögert nie deine Eingabe.
+- Im Speicher liegt nur das aktuelle Wort; es wird beim nächsten Wort, App-Wechsel oder Klick verworfen.
+- Getippter Text wird **nie protokolliert oder gespeichert**. Gespeichert werden nur deine Ausnahmen.
+- Nichts verlässt deinen Mac: Es gibt keinen Netzwerkcode.
+
+## Projektstruktur
+
+```
+Sources/
+  HidwintCore/       reines Swift (nur Foundation): Domäne, Erkennung, Korrektur, Use Cases
+  HidwintPlatform/   macOS-Adapter: Event Tap, Eingabequellen, Rechtschreibung, Zwischenablage, Einstellungen
+  HidwintUI/         SwiftUI-Views und View Models, Windrad-Logo
+  Hidwint/           Einstiegspunkt und Composition Root
+Tests/HidwintCoreTests/   Unit-Tests des Kerns
+Resources/           Info.plist, Symbol
+scripts/             Build, Installation, Symbol, Bildschirmfotos
+docs/                Architektur, Bildschirmfotos
+```
+
+## Roadmap
+
+- [ ] Beliebige Sprachen: erkannt anhand der macOS-Eingabequellen, fertige Vorlagen (Spanisch, Deutsch, Französisch, Ukrainisch …) und eigene Sprachen mit eigenen Regeln
+- [ ] Korrektur auch bei Return / Tab, nicht nur bei Leerzeichen
+- [ ] Polnische Buchstaben über ⌥ in Polish Pro
+- [ ] Marker-Editor in den Einstellungen
+- [ ] Phrasen-Marker („як справы“, „dzień dobry“)
+- [ ] `Package.swift` für SwiftPM
+- [ ] Signierte und notarisierte Version
+
+## Lizenz
+
+[MIT](LICENSE)
