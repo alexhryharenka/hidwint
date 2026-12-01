@@ -18,7 +18,7 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             buffer = WordBuffer(layouts: provider)
             let chooser = ScriptPreferenceTargetChooser(settings: self.settings)
             let spellChecker = FakeSpellChecker()
-            let profiles = SeedLanguageProfilesProvider()
+            let profiles = TestLanguages.catalog()
             let autoSwitch = AutoSwitchUseCase(
                 buffer: buffer, layouts: provider,
                 detector: LanguageDetector(rules: [

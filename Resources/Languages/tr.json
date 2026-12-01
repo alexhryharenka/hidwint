@@ -1,0 +1,16 @@
+{
+  "language": "tr",
+  "name": "Turkish",
+  "vowels": "aeıioöuü",
+  "forbiddenLetters": "qwx",
+  "commonWords": "ve bu bir da de ne ki ile mi o ben sen biz siz",
+  "markers": {
+    "letter": {
+      "strong": ["ı", "ğ", "ş"],
+      "medium": ["ç", "ö", "ü"]
+    },
+    "word": {
+      "strong": ["bir", "ve", "bu", "için", "değil", "çok", "teşekkür", "merhaba", "evet", "hayır", "nasıl", "şimdi", "bugün", "yarın", "iyi", "ama", "gibi", "daha", "benim", "senin"]
+    }
+  }
+}

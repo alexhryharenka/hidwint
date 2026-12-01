@@ -1,0 +1,9 @@
+{
+  "language": "en",
+  "name": "English",
+  "vowels": "aeiouy",
+  "forbiddenLetters": "óąćęłńśźż",
+  "commonWords": "a all am an and are as at be but by can do for get go had has he her his how i if in is it let me my new no not now of on or our out so the to up us was we who why yes you",
+  "markers": {
+  }
+}

@@ -32,10 +32,11 @@ public final class NSSpellCheckerAdapter: SpellChecking {
         return isValid
     }
 
-    /// The installed dictionary for a language (`ru`, `pl`, `en`, `en_US`…), or `nil` if there is none.
+    /// The installed dictionary for a language (`ru`, `pt_BR`, `en_US`…), or `nil` if there is none.
     private func dictionaryCode(for language: Language) -> String? {
-        let code = language.rawValue
-        if availableLanguages.contains(code) { return code }
-        return availableLanguages.sorted().first { $0.hasPrefix(code + "_") }
+        let parts = language.code.split(separator: "-").map(String.init)
+        let exact = ([parts[0]] + parts.dropFirst().map { $0.uppercased() }).joined(separator: "_")
+        for code in [exact, language.baseCode] where availableLanguages.contains(code) { return code }
+        return availableLanguages.sorted().first { $0.hasPrefix(language.baseCode + "_") }
     }
 }

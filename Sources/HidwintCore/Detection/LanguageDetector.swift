@@ -16,7 +16,10 @@ public final class LanguageDetector {
         among layouts: [KeyboardLayout],
         context: DetectionContext
     ) -> [ScoredCandidate] {
-        candidates(strokes, typedIn: source, among: layouts)
+        let candidates = candidates(strokes, typedIn: source, among: layouts)
+        let context = context.with(languages: Set(candidates.map(\.language)))
+        return
+            candidates
             .map { ScoredCandidate(candidate: $0, score: score($0, context: context)) }
             .sorted { $0.score > $1.score }
     }
@@ -29,7 +32,7 @@ public final class LanguageDetector {
                 language: language, layout: layout,
                 text: converter.render(strokes, in: layout, fallback: source))
         }
-        .sorted { $0.language.rawValue < $1.language.rawValue }
+        .sorted { $0.language < $1.language }
     }
 
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {

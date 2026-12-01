@@ -1,0 +1,20 @@
+{
+  "language": "fr",
+  "name": "French",
+  "vowels": "aeiouyàâéèêëîïôùûüÿœæ",
+  "forbiddenLetters": "",
+  "commonWords": "le la les de des du un une et à au en est il je tu on ne pas que qui se ce y",
+  "markers": {
+    "letter": {
+      "strong": ["ç"],
+      "medium": ["é", "è", "à", "ù", "ê", "â", "î", "ô", "û", "ë", "ï", "œ"]
+    },
+    "sequence": {
+      "medium": ["eau"],
+      "weak": ["ou", "qu", "aux"]
+    },
+    "word": {
+      "strong": ["est", "les", "des", "une", "pour", "avec", "dans", "sont", "mais", "nous", "vous", "ils", "elle", "merci", "bonjour", "très", "aussi", "être", "avoir", "fait", "comme", "tout"]
+    }
+  }
+}

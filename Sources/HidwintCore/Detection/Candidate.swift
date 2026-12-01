@@ -28,8 +28,15 @@ public struct ScoredCandidate: Sendable, Equatable {
 public struct DetectionContext: Sendable {
     /// Language most recent words were in, if any.
     public let recentLanguage: Language?
+    /// Languages competing for this word (one per installed layout).
+    public let languages: Set<Language>
 
-    public init(recentLanguage: Language? = nil) {
+    public init(recentLanguage: Language? = nil, languages: Set<Language> = []) {
         self.recentLanguage = recentLanguage
+        self.languages = languages
+    }
+
+    func with(languages: Set<Language>) -> DetectionContext {
+        DetectionContext(recentLanguage: recentLanguage, languages: languages)
     }
 }

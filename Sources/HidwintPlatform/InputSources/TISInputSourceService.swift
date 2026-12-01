@@ -80,8 +80,14 @@ public final class TISInputSourceService: KeyboardLayoutProviding, InputSourceSw
             let id = LayoutID(rawID)
             let name = Self.string(source, kTISPropertyLocalizedName) ?? rawID
             sourcesByID[id] = source
-            return builder.build(id: id, name: name, from: source)
+            let languages = Self.strings(source, kTISPropertyInputSourceLanguages).map { Language($0) }
+            return builder.build(id: id, name: name, from: source)?.withLanguages(languages)
         }
+    }
+
+    private static func strings(_ source: TISInputSource, _ key: CFString) -> [String] {
+        guard let pointer = TISGetInputSourceProperty(source, key) else { return [] }
+        return Unmanaged<CFArray>.fromOpaque(pointer).takeUnretainedValue() as? [String] ?? []
     }
 
     private static func string(_ source: TISInputSource, _ key: CFString) -> String? {

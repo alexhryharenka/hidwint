@@ -1,7 +1,13 @@
+import Foundation
+
 /// Everything Hidwint knows about how a language looks in text.
+///
+/// Stored as JSON (bundled presets and the user's own files), see `LanguageProfile+Coding`.
 public struct LanguageProfile: Sendable, Equatable {
     public var language: Language
-    /// Vowels of the language; a 3+ letter word without any is almost certainly typed in the wrong layout.
+    /// Name to show; `nil` = the system name of the language code.
+    public var name: String?
+    /// Vowels of the language; a 2+ letter word without any is almost certainly typed in the wrong layout.
     public var vowels: Set<Character>
     /// Letters that never occur in this language (e.g. `и` in Belarusian, `і` in Russian).
     public var forbiddenLetters: Set<Character>
@@ -13,22 +19,29 @@ public struct LanguageProfile: Sendable, Equatable {
 
     public init(
         language: Language,
+        name: String? = nil,
         vowels: String,
         forbiddenLetters: String = "",
         markers: [LanguageMarker] = [],
         commonWords: String = ""
     ) {
         self.language = language
-        self.vowels = Set(vowels)
-        self.forbiddenLetters = Set(forbiddenLetters)
+        self.name = name
+        self.vowels = Set(vowels.lowercased().filter(\.isLetter))
+        self.forbiddenLetters = Set(forbiddenLetters.lowercased().filter(\.isLetter))
         self.markers = markers
-        self.commonWords = Set(commonWords.split(separator: " ").map(String.init))
+        self.commonWords = Set(commonWords.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
     }
+
+    public var displayName: String { name ?? language.displayName }
+
+    /// The script of the language's letters (from its vowels).
+    public var script: Script? { Script.dominant(in: vowels) }
 }
 
 /// One sign of a language: a letter, a letter sequence, a whole word or a phrase.
 public struct LanguageMarker: Sendable, Codable, Hashable {
-    public enum Kind: String, Sendable, Codable {
+    public enum Kind: String, Sendable, Codable, CaseIterable {
         /// A letter anywhere in the word.
         case letter
         /// A substring inside the word.
@@ -39,7 +52,7 @@ public struct LanguageMarker: Sendable, Codable, Hashable {
         case phrase
     }
 
-    public enum Weight: String, Sendable, Codable {
+    public enum Weight: String, Sendable, Codable, CaseIterable {
         /// One hit is enough.
         case strong
         case medium

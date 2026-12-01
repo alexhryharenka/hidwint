@@ -19,9 +19,6 @@ public final class MenuBarPanelViewModel: ObservableObject {
     var onOpenSettings: () -> Void = {}
     var onQuit: () -> Void = {}
 
-    /// Latin first, then Cyrillic — the order the chips are shown in.
-    private static let languageOrder: [Language] = [.english, .polish, .belarusian, .russian]
-
     private let repository: SettingsRepository
     private let layouts: KeyboardLayoutProviding
     private let switcher: InputSourceSwitching
@@ -68,8 +65,15 @@ public final class MenuBarPanelViewModel: ObservableObject {
 
     public func refreshLayouts() {
         let current = layouts.currentLayoutID
-        let byLanguage = resolver.layoutsByLanguage(layouts.availableLayouts)
-        chips = Self.languageOrder.compactMap { language in
+        let available = layouts.availableLayouts
+        let byLanguage = resolver.layoutsByLanguage(available)
+        // Input source order, grouped by script (Latin, Cyrillic, others), so related languages sit together.
+        let ordered = resolver.languages(of: available).enumerated().sorted { lhs, rhs in
+            let left = Self.scriptRank(byLanguage[lhs.element]?.script)
+            let right = Self.scriptRank(byLanguage[rhs.element]?.script)
+            return left != right ? left < right : lhs.offset < rhs.offset
+        }
+        chips = ordered.compactMap { _, language in
             byLanguage[language].map {
                 LayoutChip(id: $0.id, code: language.shortCode, name: $0.name, isCurrent: $0.id == current)
             }
@@ -102,16 +106,12 @@ public final class MenuBarPanelViewModel: ObservableObject {
         repository.update(change)
         settings = repository.load()
     }
-}
 
-extension Language {
-    /// Two-letter label for chips: EN, PL, RU, BY.
-    public var shortCode: String {
-        switch self {
-        case .belarusian: return "BY"
-        case .english: return "EN"
-        case .polish: return "PL"
-        case .russian: return "RU"
+    private static func scriptRank(_ script: Script?) -> Int {
+        switch script {
+        case .latin: return 0
+        case .cyrillic: return 1
+        case nil: return 2
         }
     }
 }

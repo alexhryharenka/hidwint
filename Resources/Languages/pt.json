@@ -1,0 +1,21 @@
+{
+  "language": "pt",
+  "name": "Portuguese",
+  "vowels": "aeiouáâãàéêíóôõú",
+  "forbiddenLetters": "",
+  "commonWords": "o a os as de do da dos das e é em no na um uma que se não com por para eu tu ele ela",
+  "markers": {
+    "letter": {
+      "strong": ["ã", "õ"],
+      "medium": ["ç"],
+      "weak": ["á", "â", "é", "ê", "í", "ó", "ô", "ú"]
+    },
+    "sequence": {
+      "strong": ["ção"],
+      "medium": ["nh", "lh"]
+    },
+    "word": {
+      "strong": ["não", "você", "obrigado", "obrigada", "também", "muito", "está", "isso", "esse", "essa", "então", "agora", "hoje", "amanhã", "bom", "olá", "porque", "fazer", "temos", "quero"]
+    }
+  }
+}

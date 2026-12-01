@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     enum Page: String, CaseIterable, Identifiable {
         case general = "General"
+        case languages = "Languages"
         case apps = "Apps"
         case exceptions = "Exceptions"
 
@@ -13,6 +14,7 @@ struct SettingsView: View {
         var symbol: String {
             switch self {
             case .general: return "slider.horizontal.3"
+            case .languages: return "globe"
             case .apps: return "square.grid.2x2"
             case .exceptions: return "text.badge.xmark"
             }
@@ -20,7 +22,14 @@ struct SettingsView: View {
     }
 
     @ObservedObject var viewModel: SettingsViewModel
-    @State private var page: Page = .general
+    let languages: LanguagesViewModel
+    @State private var page: Page
+
+    init(viewModel: SettingsViewModel, languages: LanguagesViewModel, page: Page = .general) {
+        self.viewModel = viewModel
+        self.languages = languages
+        _page = State(initialValue: page)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -85,6 +94,7 @@ struct SettingsView: View {
     private var content: some View {
         switch page {
         case .general: GeneralSettingsView(viewModel: viewModel)
+        case .languages: LanguagesSettingsView(viewModel: languages)
         case .apps: AppRulesSettingsView(viewModel: viewModel)
         case .exceptions: ExceptionsSettingsView(viewModel: viewModel)
         }

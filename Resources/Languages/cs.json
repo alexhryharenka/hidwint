@@ -1,0 +1,16 @@
+{
+  "language": "cs",
+  "name": "Czech",
+  "vowels": "aeiouyáéěíóúůý",
+  "forbiddenLetters": "",
+  "commonWords": "a i v ve na je se že to ale jak tak co by do od po za ty my vy on ona",
+  "markers": {
+    "letter": {
+      "strong": ["ě", "ř", "ů"],
+      "medium": ["č", "š", "ž", "ý", "á", "í", "é", "ú", "ň", "ť", "ď"]
+    },
+    "word": {
+      "strong": ["ale", "jsem", "jsou", "není", "děkuji", "prosím", "dobrý", "ahoj", "také", "protože", "když", "teď", "dnes", "zítra", "velmi", "máme", "chci"]
+    }
+  }
+}

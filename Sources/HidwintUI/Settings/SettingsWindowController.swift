@@ -5,14 +5,17 @@ import SwiftUI
 @MainActor
 public final class SettingsWindowController {
     private let viewModel: SettingsViewModel
+    private let languages: LanguagesViewModel
     private var window: NSWindow?
 
-    public init(viewModel: SettingsViewModel) {
+    public init(viewModel: SettingsViewModel, languages: LanguagesViewModel) {
         self.viewModel = viewModel
+        self.languages = languages
     }
 
     public func show() {
         viewModel.refresh()
+        languages.refresh()
         let window = self.window ?? makeWindow()
         self.window = window
         // A menu-bar (accessory) app must activate itself, otherwise the window opens behind others.
@@ -21,7 +24,9 @@ public final class SettingsWindowController {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(viewModel: viewModel)))
+        let window = NSWindow(
+            contentViewController: NSHostingController(
+                rootView: SettingsView(viewModel: viewModel, languages: languages)))
         window.title = "Hidwint"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true

@@ -111,8 +111,13 @@ private struct LayoutChipsRow: View {
     let chips: [MenuBarPanelViewModel.LayoutChip]
     let onSelect: (MenuBarPanelViewModel.LayoutChip) -> Void
 
+    /// Up to four chips per row; more languages wrap onto the next row.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 6), count: max(1, min(chips.count, 4)))
+    }
+
     var body: some View {
-        HStack(spacing: 6) {
+        LazyVGrid(columns: columns, spacing: 6) {
             ForEach(chips) { chip in
                 Button {
                     onSelect(chip)

@@ -89,9 +89,11 @@ public final class ForeignWordRule: LanguageScoringRule {
 
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
         let word = candidate.normalized
-        let others = Language.allCases.filter { $0 != candidate.language && $0.script == candidate.language.script }
-        let isForeign = others.contains { language in
-            profiles.profile(for: language)?.markers.contains { $0.kind == .word && $0.matches(word) } ?? false
+        let isForeign = context.languages.contains { language in
+            guard language != candidate.language, let profile = profiles.profile(for: language),
+                profile.script == candidate.layout.script
+            else { return false }
+            return profile.markers.contains { $0.kind == .word && $0.matches(word) }
         }
         return isForeign ? Tuning.foreignWordScore : 0
     }

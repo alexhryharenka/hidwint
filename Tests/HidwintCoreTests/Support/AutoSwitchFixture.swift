@@ -13,13 +13,16 @@ final class AutoSwitchFixture {
     let context = ContextTracker()
     let useCase: AutoSwitchUseCase
 
-    init(current: LayoutID = TestLayouts.abcID, settings: AppSettings = .default) {
-        provider = FakeLayoutProvider(current: current)
+    init(
+        current: LayoutID = TestLayouts.abcID, settings: AppSettings = .default,
+        layouts: [KeyboardLayout] = TestLayouts.all, userProfiles: [LanguageProfile] = []
+    ) {
+        provider = FakeLayoutProvider(layouts: layouts, current: current)
         switcher = FakeSwitcher(provider: provider)
         self.settings = InMemorySettingsRepository(settings)
         buffer = WordBuffer(layouts: provider)
 
-        let profiles = SeedLanguageProfilesProvider()
+        let profiles = TestLanguages.catalog(user: userProfiles)
         let detector = LanguageDetector(rules: [
             SpellCheckRule(spellChecker: spellChecker),
             MarkerRule(profiles: profiles),

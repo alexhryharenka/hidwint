@@ -1,0 +1,19 @@
+{
+  "language": "it",
+  "name": "Italian",
+  "vowels": "aeiouàèéìòù",
+  "forbiddenLetters": "",
+  "commonWords": "il lo la i gli le di da in con su per tra un una e è a o non che si mi ti ci",
+  "markers": {
+    "letter": {
+      "medium": ["à", "è", "é", "ì", "ò", "ù"]
+    },
+    "sequence": {
+      "medium": ["gli", "cch"],
+      "weak": ["zz"]
+    },
+    "word": {
+      "strong": ["che", "sono", "della", "questo", "anche", "grazie", "ciao", "perché", "molto", "oggi", "domani", "bene", "sempre", "ancora", "però", "fare", "essere", "abbiamo", "voglio", "buongiorno"]
+    }
+  }
+}

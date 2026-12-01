@@ -6,16 +6,26 @@ public struct KeyboardLayout: Sendable, Identifiable {
     public let id: LayoutID
     public let name: String
     public let script: Script?
+    /// Languages macOS says this layout is for, primary first (`["pl", …]` for Polish Pro). May be empty.
+    public let languages: [Language]
 
     private let charactersByStroke: [KeyStroke: Character]
     private let strokesByCharacter: [Character: KeyStroke]
 
-    public init(id: LayoutID, name: String, charactersByStroke: [KeyStroke: Character]) {
+    public init(
+        id: LayoutID, name: String, languages: [Language] = [], charactersByStroke: [KeyStroke: Character]
+    ) {
         self.id = id
         self.name = name
+        self.languages = languages
         self.charactersByStroke = charactersByStroke
         self.strokesByCharacter = Self.reverseMap(of: charactersByStroke)
         self.script = Script.dominant(in: charactersByStroke.values)
+    }
+
+    /// The same layout assigned to other languages (a user's choice, e.g. RussianWin used for a custom language).
+    public func withLanguages(_ languages: [Language]) -> KeyboardLayout {
+        KeyboardLayout(id: id, name: name, languages: languages, charactersByStroke: charactersByStroke)
     }
 
     public func character(for stroke: KeyStroke) -> Character? {

@@ -1,0 +1,16 @@
+{
+  "language": "es",
+  "name": "Spanish",
+  "vowels": "aeiouáéíóúü",
+  "forbiddenLetters": "",
+  "commonWords": "el la los las de del y o a en un una es no se lo le que con por para su al mi tu yo",
+  "markers": {
+    "letter": {
+      "strong": ["ñ"],
+      "medium": ["á", "é", "í", "ó", "ú"]
+    },
+    "word": {
+      "strong": ["que", "está", "pero", "muy", "gracias", "hola", "también", "porque", "cuando", "donde", "ahora", "hoy", "mañana", "bien", "sí", "nosotros", "ellos", "hacer", "tengo", "quiero"]
+    }
+  }
+}

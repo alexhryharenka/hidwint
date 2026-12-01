@@ -1,0 +1,16 @@
+{
+  "language": "sv",
+  "name": "Swedish",
+  "vowels": "aeiouyåäö",
+  "forbiddenLetters": "",
+  "commonWords": "i och att det som en på är av för med till den har de inte om ett han men",
+  "markers": {
+    "letter": {
+      "strong": ["å"],
+      "medium": ["ä", "ö"]
+    },
+    "word": {
+      "strong": ["och", "inte", "jag", "det", "är", "för", "med", "som", "har", "men", "också", "tack", "hej", "idag", "imorgon", "bra", "mycket", "kan", "vill", "nu"]
+    }
+  }
+}

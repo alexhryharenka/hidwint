@@ -10,6 +10,9 @@ final class AppContainer {
     private let logger: Logging = OSLogger()
     private let settings: SettingsRepository
     private let inputSources: TISInputSourceService
+    /// System layouts plus the user's layout → language assignments; what everything else reads.
+    private let layouts: KeyboardLayoutProviding
+    private let languages: LanguageCatalog
     private let permission: AccessibilityPermissionChecking
     private let keySource: KeyEventSource
     private let appObserver: AppActivationObserving
@@ -21,19 +24,23 @@ final class AppContainer {
     init() {
         settings = UserDefaultsSettingsRepository(logger: logger)
         inputSources = TISInputSourceService(logger: logger)
+        layouts = LanguageAssigningLayoutProvider(base: inputSources, settings: settings)
+        languages = Self.makeLanguageCatalog(logger: logger)
         permission = AccessibilityPermissionService()
         keySource = CGEventTapKeySource(logger: logger)
         appObserver = WorkspaceAppObserver()
-        coordinator = Self.makeCoordinator(settings: settings, inputSources: inputSources, logger: logger)
+        coordinator = Self.makeCoordinator(
+            settings: settings, inputSources: inputSources, layouts: layouts, languages: languages, logger: logger)
         settingsWindow = SettingsWindowController(
             viewModel: SettingsViewModel(
-                repository: settings, layoutProvider: inputSources, appsProvider: WorkspaceRunningAppsProvider(),
-                permission: permission, loginItem: LoginItemService()))
+                repository: settings, layoutProvider: layouts, appsProvider: WorkspaceRunningAppsProvider(),
+                permission: permission, loginItem: LoginItemService()),
+            languages: LanguagesViewModel(catalog: languages, settings: settings, layoutProvider: layouts))
     }
 
     func start() {
         let panel = MenuBarPanelViewModel(
-            repository: settings, layouts: inputSources, switcher: inputSources,
+            repository: settings, layouts: layouts, switcher: inputSources,
             apps: WorkspaceRunningAppsProvider(), permission: permission)
         let menuBar = MenuBarController(
             viewModel: panel, settings: settings, layoutChanges: inputSources
@@ -90,10 +97,12 @@ final class AppContainer {
     private static func makeCoordinator(
         settings: SettingsRepository,
         inputSources: TISInputSourceService,
+        layouts: KeyboardLayoutProviding,
+        languages: LanguageCatalog,
         logger: Logging
     ) -> KeyboardSessionCoordinator {
         let keyboard = SyntheticKeyboard()
-        let buffer = WordBuffer(layouts: inputSources)
+        let buffer = WordBuffer(layouts: layouts)
         let targetChooser = ScriptPreferenceTargetChooser(settings: settings)
         let selectionReader = FallbackSelectionReader(readers: [
             AccessibilitySelectionReader(),
@@ -101,7 +110,7 @@ final class AppContainer {
         ])
 
         let autoSwitch = AutoSwitchUseCase(
-            buffer: buffer, layouts: inputSources, detector: makeLanguageDetector(),
+            buffer: buffer, layouts: layouts, detector: makeLanguageDetector(profiles: languages),
             policy: makeCorrectionPolicy(), context: ContextTracker(), typer: keyboard,
             switcher: inputSources, settings: settings, logger: logger)
 
@@ -109,21 +118,20 @@ final class AppContainer {
             buffer: buffer,
             doubleShift: DoubleShiftDetector(),
             convertLastWord: ConvertLastWordUseCase(
-                buffer: buffer, layouts: inputSources, targetChooser: targetChooser,
+                buffer: buffer, layouts: layouts, targetChooser: targetChooser,
                 typer: keyboard, switcher: inputSources),
             convertSelection: ConvertSelectionUseCase(
                 reader: selectionReader, replacer: PasteboardSelectionReplacer(keyboard: keyboard),
-                layouts: inputSources, targetChooser: targetChooser, switcher: inputSources),
+                layouts: layouts, targetChooser: targetChooser, switcher: inputSources),
             autoSwitch: autoSwitch,
-            applyAppLayout: ApplyAppLayoutUseCase(settings: settings, layouts: inputSources, switcher: inputSources),
+            applyAppLayout: ApplyAppLayoutUseCase(settings: settings, layouts: layouts, switcher: inputSources),
             settings: settings,
             logger: logger)
     }
 
     /// Signals that decide which language a word is in. Add a signal = add a rule here.
-    private static func makeLanguageDetector() -> LanguageDetector {
+    private static func makeLanguageDetector(profiles: LanguageProfilesProviding) -> LanguageDetector {
         let spellChecker = NSSpellCheckerAdapter()
-        let profiles = SeedLanguageProfilesProvider()
         return LanguageDetector(rules: [
             SpellCheckRule(spellChecker: spellChecker),
             MarkerRule(profiles: profiles),
@@ -134,6 +142,17 @@ final class AppContainer {
             CommonWordRule(profiles: profiles),
             ContextRule(),
         ])
+    }
+
+    /// Bundled presets (`Hidwint.app/Contents/Resources/Languages`) under the user's own profiles.
+    private static func makeLanguageCatalog(logger: Logging) -> LanguageCatalog {
+        let presetsDirectory = Bundle.main.resourceURL?.appendingPathComponent("Languages", isDirectory: true)
+        let presets =
+            presetsDirectory.map {
+                DirectoryLanguagePresetsLoader(directory: $0, logger: logger).loadPresets()
+            } ?? []
+        logger.info("Loaded \(presets.count) language presets")
+        return LanguageCatalog(presets: presets, user: FileLanguageProfilesRepository(logger: logger))
     }
 
     /// Reasons never to auto-correct. Add a reason = add a guard here.

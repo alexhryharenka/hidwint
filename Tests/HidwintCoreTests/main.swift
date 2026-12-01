@@ -14,6 +14,8 @@ let suites: [any TestSuite.Type] = [
     AutoSwitchUseCaseTests.self,
     ContextTrackerTests.self,
     AppSettingsTests.self,
+    LanguageTests.self,
+    LanguageCatalogTests.self,
 ]
 
 exit(await TestRunner.run(suites))

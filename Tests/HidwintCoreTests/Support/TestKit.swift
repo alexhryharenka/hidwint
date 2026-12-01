@@ -69,3 +69,15 @@ enum TestRunner {
         return failed == 0 ? 0 : 1
     }
 }
+
+struct UnexpectedNil: Error {}
+
+/// Unwraps a value or fails the test (by throwing) when it is `nil`.
+@MainActor
+func expectNotNil<T>(_ value: T?, file: StaticString = #fileID, line: UInt = #line) throws -> T {
+    guard let value else {
+        TestRecorder.failures.append("\(file):\(line): unexpected nil")
+        throw UnexpectedNil()
+    }
+    return value
+}

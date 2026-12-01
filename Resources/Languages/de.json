@@ -1,0 +1,20 @@
+{
+  "language": "de",
+  "name": "German",
+  "vowels": "aeiouyäöü",
+  "forbiddenLetters": "",
+  "commonWords": "ich du er sie es wir ihr und ist im zu da ja um ob auf aus bei mit von vor nur noch den dem des das der ein",
+  "markers": {
+    "letter": {
+      "strong": ["ß"],
+      "medium": ["ä", "ö", "ü"]
+    },
+    "sequence": {
+      "medium": ["sch", "tsch"],
+      "weak": ["tz", "ck", "ung", "ei", "ie"]
+    },
+    "word": {
+      "strong": ["und", "ich", "nicht", "ist", "das", "ein", "eine", "mit", "auch", "sich", "auf", "für", "sind", "wir", "haben", "werden", "danke", "bitte", "heute", "gut", "schön", "jetzt", "noch", "schon", "sehr"]
+    }
+  }
+}

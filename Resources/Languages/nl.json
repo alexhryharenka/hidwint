@@ -1,0 +1,16 @@
+{
+  "language": "nl",
+  "name": "Dutch",
+  "vowels": "aeiouyé",
+  "forbiddenLetters": "",
+  "commonWords": "de het een en in is op te van ik je we ze hij zij dat niet met zo",
+  "markers": {
+    "sequence": {
+      "medium": ["ij"],
+      "weak": ["oe", "ui", "aa", "ee", "oo", "cht"]
+    },
+    "word": {
+      "strong": ["het", "een", "niet", "zijn", "ook", "maar", "voor", "wat", "nog", "goed", "dank", "bedankt", "alsjeblieft", "vandaag", "heel", "geen", "worden"]
+    }
+  }
+}

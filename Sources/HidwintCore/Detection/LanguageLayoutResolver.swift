@@ -1,13 +1,16 @@
 /// Knows which language each installed layout types.
 ///
-/// Recognises Apple's layout IDs (`…Byelorussian`, `…RussianWin`, `…PolishPro`, `…ABC`);
-/// anything else falls back to its script (Latin → English, Cyrillic → Russian).
+/// The primary language macOS reports for the input source wins (`de` for German, `be` for Byelorussian).
+/// Without it, Apple's layout IDs are recognised (`…Byelorussian`, `…RussianWin`, `…PolishPro`), and anything
+/// else falls back to its script (Latin → English, Cyrillic → Russian).
 public struct LanguageLayoutResolver: Sendable {
     public init() {}
 
     public func language(of layout: KeyboardLayout) -> Language? {
+        if let primary = layout.languages.first { return primary }
         let id = layout.id.rawValue.lowercased()
         if id.contains("byelorussian") || id.contains("belarusian") { return .belarusian }
+        if id.contains("ukrainian") { return "uk" }
         if id.contains("russian") { return .russian }
         if id.contains("polish") { return .polish }
         switch layout.script {
@@ -25,5 +28,11 @@ public struct LanguageLayoutResolver: Sendable {
             result[language] = layout
         }
         return result
+    }
+
+    /// Languages of the layouts, in layout order, without duplicates.
+    public func languages(of layouts: [KeyboardLayout]) -> [Language] {
+        var seen: Set<Language> = []
+        return layouts.compactMap(language(of:)).filter { seen.insert($0).inserted }
     }
 }

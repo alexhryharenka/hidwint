@@ -4,12 +4,15 @@ public protocol LanguageProfilesProviding: AnyObject {
     func profile(for language: Language) -> LanguageProfile?
 }
 
-/// Built-in profiles only. A user-editable provider can wrap this one later.
-@MainActor
-public final class SeedLanguageProfilesProvider: LanguageProfilesProviding {
-    public init() {}
+/// Ready-made profiles shipped with the app (read-only).
+public protocol LanguagePresetsLoading: AnyObject {
+    func loadPresets() -> [LanguageProfile]
+}
 
-    public func profile(for language: Language) -> LanguageProfile? {
-        SeedLanguageProfiles.all[language]
-    }
+/// The user's own profiles: edited presets and custom languages.
+@MainActor
+public protocol LanguageProfilesRepository: AnyObject {
+    var profiles: [LanguageProfile] { get }
+    func save(_ profile: LanguageProfile)
+    func delete(_ language: Language)
 }

@@ -49,14 +49,19 @@ public final class AutoSwitchUseCase {
 
         let typed = converter.render(word.strokes, in: source)
         let app = bundleID ?? ""
-        let guardContext = CorrectionContext(typedText: typed, bundleID: bundleID, settings: settings.load())
+        let currentSettings = settings.load()
+        let guardContext = CorrectionContext(typedText: typed, bundleID: bundleID, settings: currentSettings)
         if let veto = policy.vetoingGuard(for: guardContext) {
             logger.debug("Auto-switch skipped: \(veto.name)")
             return false
         }
 
         let detection = DetectionContext(recentLanguage: context.dominantLanguage(in: app))
-        let ranked = detector.rank(word.strokes, typedIn: source, among: layouts.availableLayouts, context: detection)
+        let candidates = layouts.availableLayouts.filter { layout in
+            layout.id == source.id
+                || !(resolver.language(of: layout).map(currentSettings.disabledLanguages.contains) ?? false)
+        }
+        let ranked = detector.rank(word.strokes, typedIn: source, among: candidates, context: detection)
         guard let target = policy.decide(ranked, typedText: typed) else {
             if let language = resolver.language(of: source) { context.record(language, in: app) }
             return false

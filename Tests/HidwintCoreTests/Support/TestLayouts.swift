@@ -7,6 +7,7 @@ enum TestLayouts {
     static let polishID: LayoutID = "test.PolishPro"
     static let russianID: LayoutID = "test.RussianWin"
     static let belarusianID: LayoutID = "test.Byelorussian"
+    static let germanID: LayoutID = "test.German"
 
     static let abc = make(abcID, "ABC", row: usRow)
     static let polish = make(polishID, "Polish", row: usRow)
@@ -14,6 +15,9 @@ enum TestLayouts {
     static let belarusian = make(belarusianID, "Belarusian", row: "йцукенгшўзх'фывапролджэячсмітьбю.ё")
 
     static let all = [abc, polish, russian, belarusian]
+
+    /// German QWERTZ letters (y and z swapped); macOS reports its language as `de`.
+    static let german = make(germanID, "German", row: "qwertzuiopü+asdfghjklöäyxcvbnm,.-^", languages: ["de"])
 
     /// Strokes that type `text` on the US key positions (lowercase only).
     static func strokes(_ text: String) -> [KeyStroke] {
@@ -34,7 +38,9 @@ enum TestLayouts {
     ]
     static let spaceKeyCode: UInt16 = 49
 
-    private static func make(_ id: LayoutID, _ name: String, row: String) -> KeyboardLayout {
+    private static func make(_ id: LayoutID, _ name: String, row: String, languages: [Language] = [])
+        -> KeyboardLayout
+    {
         var map: [KeyStroke: Character] = [KeyStroke(keyCode: spaceKeyCode): " "]
         for (keyCode, character) in zip(usKeyCodes, row) {
             map[KeyStroke(keyCode: keyCode)] = character
@@ -45,6 +51,6 @@ enum TestLayouts {
         for (digit, keyCode) in digitKeyCodes {
             map[KeyStroke(keyCode: keyCode)] = digit
         }
-        return KeyboardLayout(id: id, name: name, charactersByStroke: map)
+        return KeyboardLayout(id: id, name: name, languages: languages, charactersByStroke: map)
     }
 }

@@ -1,0 +1,21 @@
+{
+  "language": "pl",
+  "name": "Polish",
+  "vowels": "aeiouyóąę",
+  "forbiddenLetters": "qvx",
+  "commonWords": "a ale co czy do i ja jak już my na nie o od on ona ono po się tak to ty u w wy z za że",
+  "markers": {
+    "letter": {
+      "strong": ["ą", "ę", "ł", "ś", "ż", "ź", "ć", "ń"],
+      "medium": ["ó"]
+    },
+    "sequence": {
+      "strong": ["szcz"],
+      "medium": ["prz"],
+      "weak": ["rz", "sz", "cz", "dz"]
+    },
+    "word": {
+      "strong": ["się", "jest", "że", "nie", "jak", "dla", "już", "bardzo", "tak", "czy", "jestem", "może", "mam", "dzień", "dobry", "dziękuję", "proszę", "teraz", "jutro", "wczoraj"]
+    }
+  }
+}

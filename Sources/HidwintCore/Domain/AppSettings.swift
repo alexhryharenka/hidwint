@@ -17,6 +17,10 @@ public struct AppSettings: Sendable, Codable, Equatable {
     public var autoSwitchExcludedApps: [String]
     /// Words (lowercased, as typed) that must never be auto-corrected.
     public var autoSwitchExceptions: [String]
+    /// Languages the user turned off: their layouts are never chosen by automatic switching.
+    public var disabledLanguages: Set<Language>
+    /// Layouts the user assigned to another language than macOS reports (layout ID → language).
+    public var layoutLanguages: [String: Language]
 
     public static let defaultExcludedApps = [
         "com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.jetbrains.*",
@@ -31,7 +35,9 @@ public struct AppSettings: Sendable, Codable, Equatable {
         appRules: [AppLayoutRule] = [],
         isAutoSwitchEnabled: Bool = true,
         autoSwitchExcludedApps: [String] = AppSettings.defaultExcludedApps,
-        autoSwitchExceptions: [String] = []
+        autoSwitchExceptions: [String] = [],
+        disabledLanguages: Set<Language> = [],
+        layoutLanguages: [String: Language] = [:]
     ) {
         self.isEnabled = isEnabled
         self.isDoubleShiftEnabled = isDoubleShiftEnabled
@@ -41,6 +47,8 @@ public struct AppSettings: Sendable, Codable, Equatable {
         self.isAutoSwitchEnabled = isAutoSwitchEnabled
         self.autoSwitchExcludedApps = autoSwitchExcludedApps
         self.autoSwitchExceptions = autoSwitchExceptions
+        self.disabledLanguages = disabledLanguages
+        self.layoutLanguages = layoutLanguages
     }
 
     public static let `default` = AppSettings()
@@ -59,7 +67,9 @@ public struct AppSettings: Sendable, Codable, Equatable {
                 ?? defaults.isAutoSwitchEnabled,
             autoSwitchExcludedApps: try container.decodeIfPresent([String].self, forKey: .autoSwitchExcludedApps)
                 ?? defaults.autoSwitchExcludedApps,
-            autoSwitchExceptions: try container.decodeIfPresent([String].self, forKey: .autoSwitchExceptions) ?? [])
+            autoSwitchExceptions: try container.decodeIfPresent([String].self, forKey: .autoSwitchExceptions) ?? [],
+            disabledLanguages: try container.decodeIfPresent(Set<Language>.self, forKey: .disabledLanguages) ?? [],
+            layoutLanguages: try container.decodeIfPresent([String: Language].self, forKey: .layoutLanguages) ?? [:])
     }
 
     public func preferredLayout(for script: Script) -> LayoutID? {

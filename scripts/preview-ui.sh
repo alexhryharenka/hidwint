@@ -14,4 +14,4 @@ cp "$ROOT/scripts/preview-ui.swift" "$WORK/main.swift"
 swiftc -swift-version 5 -target arm64-apple-macos14.0 -I "$ROOT/build/modules" "$WORK/main.swift" \
   "$ROOT/build/objects/HidwintCore.o" "$ROOT/build/objects/HidwintUI.o" -o "$WORK/preview"
 mkdir -p "$OUT"
-"$WORK/preview" "$OUT"
+"$WORK/preview" "$OUT" "$ROOT/Resources/Languages"

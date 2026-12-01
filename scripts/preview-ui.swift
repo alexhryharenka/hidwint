@@ -14,11 +14,28 @@ import HidwintUI
 
 @MainActor final class PreviewLayouts: KeyboardLayoutProviding, InputSourceSwitching {
     let availableLayouts = [
-        ("com.apple.keylayout.PolishPro", "Polish – Pro", "a"), ("com.apple.keylayout.Byelorussian", "Belarusian", "а"),
-        ("com.apple.keylayout.RussianWin", "Russian – PC", "а"), ("com.apple.keylayout.ABC", "ABC", "a"),
-    ].map { KeyboardLayout(id: LayoutID($0.0), name: $0.1, charactersByStroke: [KeyStroke(keyCode: 0): Character($0.2)]) }
+        ("com.apple.keylayout.ABC", "ABC", "a", "en"), ("com.apple.keylayout.PolishPro", "Polish – Pro", "a", "pl"),
+        ("com.apple.keylayout.German", "German", "a", "de"), ("com.apple.keylayout.Spanish-ISO", "Spanish – ISO", "a", "es"),
+        ("com.apple.keylayout.Byelorussian", "Belarusian", "а", "be"), ("com.apple.keylayout.RussianWin", "Russian – PC", "а", "ru"),
+    ].map {
+        KeyboardLayout(
+            id: LayoutID($0.0), name: $0.1, languages: [Language($0.3)],
+            charactersByStroke: [KeyStroke(keyCode: 0): Character($0.2)])
+    }
     var currentLayoutID: LayoutID? = "com.apple.keylayout.Byelorussian"
     func select(_ layoutID: LayoutID) { currentLayoutID = layoutID }
+}
+
+@MainActor final class PreviewUserProfiles: LanguageProfilesRepository {
+    var profiles: [LanguageProfile] = []
+    func save(_ profile: LanguageProfile) { profiles.append(profile) }
+    func delete(_ language: Language) {}
+}
+
+struct SilentLog: Logging {
+    func debug(_ message: String) {}
+    func info(_ message: String) {}
+    func error(_ message: String) { print(message) }
 }
 
 @MainActor final class PreviewApps: RunningAppsProviding {
@@ -57,6 +74,7 @@ import HidwintUI
 }
 
 let output = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? ".")
+let presetsDirectory = URL(fileURLWithPath: CommandLine.arguments.dropFirst(2).first ?? "Resources/Languages")
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 
@@ -67,15 +85,25 @@ MainActor.assumeIsolated {
     let panel = MenuBarPanelViewModel(repository: settings, layouts: layouts, switcher: layouts, apps: PreviewApps(), permission: permission)
     panel.refresh()
     let settingsVM = SettingsViewModel(repository: settings, layoutProvider: layouts, appsProvider: PreviewApps(), permission: permission, loginItem: PreviewLogin())
+    let catalog = LanguageCatalog(
+        presets: DirectoryLanguagePresetsLoader.profiles(in: presetsDirectory, logger: SilentLog()), user: PreviewUserProfiles())
+    if var belarusian = catalog.profile(for: .belarusian) {
+        belarusian.markers.append(LanguageMarker(.word, "вінт", .strong))
+        catalog.save(belarusian)
+    }
+    settings.value.disabledLanguages = ["es"]
+    let languagesVM = LanguagesViewModel(catalog: catalog, settings: settings, layoutProvider: layouts)
     do {
         for dark in [true, false] {
             let suffix = dark ? "dark" : "light"
-            try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 330), dark: dark, to: output.appendingPathComponent("panel-\(suffix).png"))
-            try snapshot(HidwintViews.settings(settingsVM), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("settings-\(suffix).png"))
+            try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 370), dark: dark, to: output.appendingPathComponent("panel-\(suffix).png"))
+            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("settings-\(suffix).png"))
+            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM, showingLanguages: true), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("languages-\(suffix).png"))
+            try snapshot(HidwintViews.languageEditor(languagesVM, language: .belarusian), size: NSSize(width: 520, height: 560), dark: dark, to: output.appendingPathComponent("language-editor-\(suffix).png"))
         }
         permission.isTrusted = false
         panel.refresh()
-        try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 420), dark: true, to: output.appendingPathComponent("panel-no-access.png"))
+        try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 460), dark: true, to: output.appendingPathComponent("panel-no-access.png"))
         print("✓ previews in \(output.path)")
     } catch {
         print("preview failed: \(error)")
