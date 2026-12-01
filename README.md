@@ -174,7 +174,6 @@ docs/                architecture notes, screenshots
 - [ ] Polish letters typed with ⌥ in Polish Pro
 - [ ] Phrase markers ("як справы", "dzień dobry")
 - [ ] `Package.swift` for SwiftPM / IDE indexing
-- [ ] Signed and notarized release build
 
 ## License
 

@@ -151,7 +151,6 @@ docs/                architecture, captures
 - [ ] Lettres polonaises avec ⌥ dans Polish Pro
 - [ ] Marqueurs de phrases (« як справы », « dzień dobry »)
 - [ ] `Package.swift` pour SwiftPM
-- [ ] Version signée et notarisée
 
 ## Licence
 
