@@ -4,6 +4,8 @@
   "vowels": "aeiouáâãàéêíóôõú",
   "forbiddenLetters": "",
   "commonWords": "o a os as de do da dos das e é em no na um uma que se não com por para eu tu ele ela",
+  "example": "obrigado",
+  "hints": { "afterSpace": "após o espaço", "rightAway": "na hora" },
   "markers": {
     "letter": {
       "strong": ["ã", "õ"],

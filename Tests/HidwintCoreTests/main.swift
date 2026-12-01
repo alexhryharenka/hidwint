@@ -17,6 +17,7 @@ let suites: [any TestSuite.Type] = [
     AppSettingsTests.self,
     LanguageTests.self,
     LanguageCatalogTests.self,
+    LayoutHintBuilderTests.self,
 ]
 
 exit(await TestRunner.run(suites))

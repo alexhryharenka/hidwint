@@ -130,6 +130,8 @@ Profile file format (lists are space-separated, markers grouped by kind and weig
   "vowels": "аеёіоуыэюя",
   "forbiddenLetters": "иъщ",
   "commonWords": "і у ў а з не на па",
+  "example": "дзякуй",
+  "hints": { "afterSpace": "пасля прабелу", "rightAway": "адразу" },
   "markers": {
     "letter":   { "medium": ["ў", "і"] },
     "sequence": { "strong": ["аў", "еў", "оў"], "weak": ["дз", "дж"] },
@@ -137,6 +139,10 @@ Profile file format (lists are space-separated, markers grouped by kind and weig
   }
 }
 ```
+
+`example` and `hints` are only for the menu-bar panel: `LayoutHintBuilder` renders the example word on
+the first installed layout of the other script and shows it in the current layout's language
+(`lpzreq → дзякуй пасля прабелу`). Without them the longest common word and English hints are used.
 
 ### Scoring
 

@@ -4,6 +4,8 @@
   "vowels": "aeiouyäöü",
   "forbiddenLetters": "",
   "commonWords": "ich du er sie es wir ihr und ist im zu da ja um ob auf aus bei mit von vor nur noch den dem des das der ein",
+  "example": "danke",
+  "hints": { "afterSpace": "nach Leerzeichen", "rightAway": "sofort" },
   "markers": {
     "letter": {
       "strong": ["ß"],

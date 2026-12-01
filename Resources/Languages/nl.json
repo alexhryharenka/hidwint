@@ -4,6 +4,8 @@
   "vowels": "aeiouyé",
   "forbiddenLetters": "",
   "commonWords": "de het een en in is op te van ik je we ze hij zij dat niet met zo",
+  "example": "hallo",
+  "hints": { "afterSpace": "na een spatie", "rightAway": "meteen" },
   "markers": {
     "sequence": {
       "medium": ["ij"],

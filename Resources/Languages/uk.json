@@ -4,6 +4,8 @@
   "vowels": "аеєиіїоуюя",
   "forbiddenLetters": "ыэъё",
   "commonWords": "і й в у з на не та що як це ти ми ви він вона воно але чи бо так",
+  "example": "привіт",
+  "hints": { "afterSpace": "після пробілу", "rightAway": "одразу" },
   "markers": {
     "letter": {
       "strong": ["є", "ї", "ґ"],

@@ -4,6 +4,8 @@
   "vowels": "aeiouyóąę",
   "forbiddenLetters": "qvx",
   "commonWords": "a ale co czy do i ja jak już my na nie o od on ona ono po się tak to ty u w wy z za że",
+  "example": "dobrze",
+  "hints": { "afterSpace": "po spacji", "rightAway": "od razu" },
   "markers": {
     "letter": {
       "strong": ["ą", "ę", "ł", "ś", "ż", "ź", "ć", "ń"],

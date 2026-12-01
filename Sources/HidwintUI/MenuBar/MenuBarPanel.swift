@@ -29,12 +29,12 @@ struct MenuBarPanel: View {
         VStack(spacing: 0) {
             PanelToggleRow(
                 symbol: "wand.and.stars", title: "Auto-correct while typing",
-                subtitle: "ghbdtn → привет after a space",
+                subtitle: viewModel.autoCorrectHint,
                 isOn: binding(\.isAutoSwitchEnabled) { viewModel.setAutoSwitch($0) })
             Divider().padding(.leading, 40)
             PanelToggleRow(
                 symbol: "bolt", title: "Switch mid-word",
-                subtitle: "ghbd → прив right away",
+                subtitle: viewModel.midWordHint,
                 isOn: binding(\.isMidWordSwitchEnabled) { viewModel.setMidWordSwitch($0) }
             )
             .disabled(!viewModel.settings.isAutoSwitchEnabled)

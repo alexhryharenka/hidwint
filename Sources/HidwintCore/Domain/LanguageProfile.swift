@@ -16,6 +16,25 @@ public struct LanguageProfile: Sendable, Equatable {
     /// Very frequent short words (`in`, `не`, `na`…). Dictionaries accept odd short strings,
     /// so frequency is what tells `in` from `шт`.
     public var commonWords: Set<String>
+    /// A typical word shown in hints (`dobrze`); `nil` = the longest common word.
+    public var example: String?
+    /// Short hint texts in the language itself; `nil` = English.
+    public var hints: Hints?
+
+    /// Hint texts shown next to an example in the menu-bar panel.
+    public struct Hints: Sendable, Equatable, Codable {
+        /// "after a space" — the word is fixed when a space is typed.
+        public var afterSpace: String
+        /// "right away" — the layout switches while the word is still being typed.
+        public var rightAway: String
+
+        public init(afterSpace: String, rightAway: String) {
+            self.afterSpace = afterSpace
+            self.rightAway = rightAway
+        }
+
+        public static let english = Hints(afterSpace: "after a space", rightAway: "right away")
+    }
 
     public init(
         language: Language,
@@ -23,7 +42,9 @@ public struct LanguageProfile: Sendable, Equatable {
         vowels: String,
         forbiddenLetters: String = "",
         markers: [LanguageMarker] = [],
-        commonWords: String = ""
+        commonWords: String = "",
+        example: String? = nil,
+        hints: Hints? = nil
     ) {
         self.language = language
         self.name = name
@@ -31,6 +52,14 @@ public struct LanguageProfile: Sendable, Equatable {
         self.forbiddenLetters = Set(forbiddenLetters.lowercased().filter(\.isLetter))
         self.markers = markers
         self.commonWords = Set(commonWords.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
+        let example = example?.trimmingCharacters(in: .whitespaces).lowercased()
+        self.example = example?.isEmpty == false ? example : nil
+        self.hints = hints
+    }
+
+    /// The word for hints: the chosen example, else the longest common word.
+    public var hintWord: String? {
+        example ?? commonWords.max { ($0.count, $1) < ($1.count, $0) }
     }
 
     public var displayName: String { name ?? language.displayName }

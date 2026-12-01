@@ -4,6 +4,8 @@
   "vowels": "аеоуыэюяёі",
   "forbiddenLetters": "ищъ",
   "commonWords": "а ад але б бо вы да ж з за мы на не ну па так ты у ці што як яна яно ён і ў",
+  "example": "дзякуй",
+  "hints": { "afterSpace": "пасля прабелу", "rightAway": "адразу" },
   "markers": {
     "letter": {
       "medium": ["ў", "і"]

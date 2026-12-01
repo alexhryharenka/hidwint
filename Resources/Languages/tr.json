@@ -4,6 +4,8 @@
   "vowels": "aeıioöuü",
   "forbiddenLetters": "qwx",
   "commonWords": "ve bu bir da de ne ki ile mi o ben sen biz siz",
+  "example": "merhaba",
+  "hints": { "afterSpace": "boşluktan sonra", "rightAway": "hemen" },
   "markers": {
     "letter": {
       "strong": ["ı", "ğ", "ş"],

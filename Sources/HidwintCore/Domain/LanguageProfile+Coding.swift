@@ -9,6 +9,8 @@ import Foundation
 ///   "vowels": "аеёіоуыэюя",
 ///   "forbiddenLetters": "иъщ",
 ///   "commonWords": "і у ў а з не на",
+///   "example": "дзякуй",
+///   "hints": { "afterSpace": "пасля прабелу", "rightAway": "адразу" },
 ///   "markers": {
 ///     "letter":   { "medium": ["ў", "і"] },
 ///     "sequence": { "strong": ["аў", "оў"], "weak": ["дз"] },
@@ -18,7 +20,7 @@ import Foundation
 /// ```
 extension LanguageProfile: Codable {
     private enum CodingKeys: String, CodingKey {
-        case language, name, vowels, forbiddenLetters, commonWords, markers
+        case language, name, vowels, forbiddenLetters, commonWords, markers, example, hints
     }
 
     /// kind → weight → values
@@ -32,7 +34,9 @@ extension LanguageProfile: Codable {
             vowels: try container.decodeIfPresent(String.self, forKey: .vowels) ?? "",
             forbiddenLetters: try container.decodeIfPresent(String.self, forKey: .forbiddenLetters) ?? "",
             markers: Self.markers(from: try container.decodeIfPresent(MarkerGroups.self, forKey: .markers) ?? [:]),
-            commonWords: try container.decodeIfPresent(String.self, forKey: .commonWords) ?? "")
+            commonWords: try container.decodeIfPresent(String.self, forKey: .commonWords) ?? "",
+            example: try container.decodeIfPresent(String.self, forKey: .example),
+            hints: try? container.decodeIfPresent(Hints.self, forKey: .hints))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -43,6 +47,8 @@ extension LanguageProfile: Codable {
         try container.encode(String(forbiddenLetters.sorted()), forKey: .forbiddenLetters)
         try container.encode(commonWords.sorted().joined(separator: " "), forKey: .commonWords)
         try container.encode(Self.groups(of: markers), forKey: .markers)
+        try container.encodeIfPresent(example, forKey: .example)
+        try container.encodeIfPresent(hints, forKey: .hints)
     }
 
     /// Unknown kinds or weights are skipped, so a typo in a hand-edited file doesn't break the whole profile.

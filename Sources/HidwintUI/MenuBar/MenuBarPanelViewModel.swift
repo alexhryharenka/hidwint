@@ -15,6 +15,9 @@ public final class MenuBarPanelViewModel: ObservableObject {
     @Published public private(set) var chips: [LayoutChip] = []
     @Published public private(set) var frontmostApp: RunningApp?
     @Published public private(set) var isAccessibilityTrusted = false
+    /// Examples for the current layout's language, in that language (`вщикяу → dobrze po spacji`).
+    @Published public private(set) var autoCorrectHint = "ghbdtn → привет after a space"
+    @Published public private(set) var midWordHint = "ghbd → прив right away"
 
     var onOpenSettings: () -> Void = {}
     var onQuit: () -> Void = {}
@@ -24,6 +27,7 @@ public final class MenuBarPanelViewModel: ObservableObject {
     private let switcher: InputSourceSwitching
     private let apps: RunningAppsProviding
     private let permission: AccessibilityPermissionChecking
+    private let hints: LayoutHintBuilder?
     private let resolver = LanguageLayoutResolver()
 
     public init(
@@ -31,13 +35,15 @@ public final class MenuBarPanelViewModel: ObservableObject {
         layouts: KeyboardLayoutProviding,
         switcher: InputSourceSwitching,
         apps: RunningAppsProviding,
-        permission: AccessibilityPermissionChecking
+        permission: AccessibilityPermissionChecking,
+        hints: LayoutHintBuilder? = nil
     ) {
         self.repository = repository
         self.layouts = layouts
         self.switcher = switcher
         self.apps = apps
         self.permission = permission
+        self.hints = hints
         self.settings = repository.load()
     }
 
@@ -78,6 +84,13 @@ public final class MenuBarPanelViewModel: ObservableObject {
                 LayoutChip(id: $0.id, code: language.shortCode, name: $0.name, isCurrent: $0.id == current)
             }
         }
+        refreshHints(current: available.first { $0.id == current }, available: available)
+    }
+
+    private func refreshHints(current: KeyboardLayout?, available: [KeyboardLayout]) {
+        guard let current, let examples = hints?.hints(for: current, among: available) else { return }
+        autoCorrectHint = examples.afterSpace.text
+        midWordHint = examples.midWord.text
     }
 
     func select(_ chip: LayoutChip) {

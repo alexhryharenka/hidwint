@@ -4,6 +4,8 @@
   "vowels": "aeiouyàâéèêëîïôùûüÿœæ",
   "forbiddenLetters": "",
   "commonWords": "le la les de des du un une et à au en est il je tu on ne pas que qui se ce y",
+  "example": "merci",
+  "hints": { "afterSpace": "après l'espace", "rightAway": "tout de suite" },
   "markers": {
     "letter": {
       "strong": ["ç"],

@@ -4,6 +4,8 @@
   "vowels": "aeiouáéíóúü",
   "forbiddenLetters": "",
   "commonWords": "el la los las de del y o a en un una es no se lo le que con por para su al mi tu yo",
+  "example": "gracias",
+  "hints": { "afterSpace": "tras un espacio", "rightAway": "al instante" },
   "markers": {
     "letter": {
       "strong": ["ñ"],

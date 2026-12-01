@@ -42,11 +42,15 @@ struct LanguageEditorView: View {
                         "Frequent short words", text: $draft.commonWords, prompt: Text("in on at"), axis: .vertical
                     )
                     .lineLimit(1...3)
+                    TextField("Example word", text: $draft.example, prompt: Text("hello"))
                 } header: {
                     Text("Alphabet")
                 } footer: {
-                    Text("A word without vowels or with a never-used letter is probably typed in the wrong layout.")
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "A word without vowels or with a never-used letter is probably typed in the wrong layout. "
+                            + "The example word is shown in the menu-bar hints."
+                    )
+                    .foregroundStyle(.secondary)
                 }
 
                 ForEach(Self.kinds, id: \.0) { kind, title, hint in

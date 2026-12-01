@@ -4,6 +4,8 @@
   "vowels": "aeiouyáéěíóúůý",
   "forbiddenLetters": "",
   "commonWords": "a i v ve na je se že to ale jak tak co by do od po za ty my vy on ona",
+  "example": "jazyk",
+  "hints": { "afterSpace": "po mezeře", "rightAway": "hned" },
   "markers": {
     "letter": {
       "strong": ["ě", "ř", "ů"],

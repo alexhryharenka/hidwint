@@ -4,6 +4,8 @@
   "vowels": "aeiouyåäö",
   "forbiddenLetters": "",
   "commonWords": "i och att det som en på är av för med till den har de inte om ett han men",
+  "example": "hallå",
+  "hints": { "afterSpace": "efter mellanslag", "rightAway": "direkt" },
   "markers": {
     "letter": {
       "strong": ["å"],

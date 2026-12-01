@@ -41,7 +41,8 @@ final class AppContainer {
     func start() {
         let panel = MenuBarPanelViewModel(
             repository: settings, layouts: layouts, switcher: inputSources,
-            apps: WorkspaceRunningAppsProvider(), permission: permission)
+            apps: WorkspaceRunningAppsProvider(), permission: permission,
+            hints: LayoutHintBuilder(profiles: languages))
         let menuBar = MenuBarController(
             viewModel: panel, settings: settings, layoutChanges: inputSources
         ) { [settingsWindow] in

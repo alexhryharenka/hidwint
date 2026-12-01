@@ -22,6 +22,8 @@ public final class LanguagesViewModel: ObservableObject {
         public var vowels: String
         public var forbiddenLetters: String
         public var commonWords: String
+        /// Word shown in the menu-bar hints (`dobrze`).
+        public var example: String = ""
         /// kind → weight → space-separated values
         public var markers: [LanguageMarker.Kind: [LanguageMarker.Weight: String]]
         public let isNew: Bool
@@ -84,6 +86,7 @@ public final class LanguagesViewModel: ObservableObject {
             vowels: String(profile.vowels.sorted()),
             forbiddenLetters: String(profile.forbiddenLetters.sorted()),
             commonWords: profile.commonWords.sorted().joined(separator: " "),
+            example: profile.example ?? "",
             markers: Self.markerText(profile.markers),
             isNew: false)
     }
@@ -115,7 +118,9 @@ public final class LanguagesViewModel: ObservableObject {
                 vowels: draft.vowels,
                 forbiddenLetters: draft.forbiddenLetters,
                 markers: Self.markers(from: draft.markers),
-                commonWords: draft.commonWords))
+                commonWords: draft.commonWords,
+                example: draft.example,
+                hints: catalog.profile(for: language)?.hints))
         if draft.isNew, let layoutID = draft.layoutID {
             settings.update { $0.layoutLanguages[layoutID.rawValue] = language }
         }
