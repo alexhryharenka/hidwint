@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$ROOT/build/previews}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-export SDKROOT="${SDKROOT:-/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk}"
+source "$(dirname "$0")/sdk.sh"
 
 "$ROOT/scripts/build.sh" modules >/dev/null
 cp "$ROOT/scripts/preview-ui.swift" "$WORK/main.swift"

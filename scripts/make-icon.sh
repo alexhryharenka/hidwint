@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-export SDKROOT="${SDKROOT:-/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk}"
+source "$(dirname "$0")/sdk.sh"
 
 # Top-level code is only allowed in a file named main.swift.
 cp "$ROOT/scripts/make-icon.swift" "$WORK/main.swift"

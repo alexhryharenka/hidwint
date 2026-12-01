@@ -15,9 +15,7 @@ APP="$BUILD/Hidwint.app"
 BUNDLE_ID="by.hidwint.app"
 MIN_MACOS="14.0"
 
-CLT=/Library/Developer/CommandLineTools
-# CLT ships SDK 27 built for a newer compiler; pick the newest SDK this compiler accepts.
-export SDKROOT="${SDKROOT:-$CLT/SDKs/MacOSX26.sdk}"
+source "$ROOT/scripts/sdk.sh"
 
 SWIFT_FLAGS=(-swift-version 6 -target "arm64-apple-macos$MIN_MACOS" -I "$MODS" -O)
 

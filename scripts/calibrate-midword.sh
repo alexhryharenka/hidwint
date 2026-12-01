@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-export SDKROOT="${SDKROOT:-/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk}"
+source "$(dirname "$0")/sdk.sh"
 
 "$ROOT/scripts/build.sh" platform >/dev/null
 cp "$ROOT/scripts/calibrate-midword.swift" "$WORK/main.swift"
