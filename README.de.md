@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Eine kleine macOS-Menüleisten-App, die Text, der im falschen Tastaturlayout getippt wurde, automatisch korrigiert.</b><br>
-  Belarussisch · Englisch · Polnisch · Russisch
+  Jede Sprache mit Tastaturlayout · Vorlagen für 14 Sprachen · eigene Regeln
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="640" alt="Einstellungsfenster">
+  <img src="docs/screenshots/languages-dark.png" width="640" alt="Einstellungsfenster">
 </p>
 
 ## Funktionen
@@ -41,7 +41,8 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
 |---|---|
 | **Automatikmodus** | Nach einem Leerzeichen wird ein im falschen Layout getipptes Wort neu geschrieben und das Layout umgeschaltet. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
 | **Doppel-Shift** | Zweimal Shift wandelt das letzte Wort oder den markierten Text um. Direkt nach einer automatischen Korrektur **macht** Doppel-Shift sie **rückgängig** und merkt sich das Wort als Ausnahme. |
-| **Vier Sprachen, zwei Schriften** | Unterscheidet nicht nur Latein und Kyrillisch, sondern auch **Belarussisch und Russisch**, **Polnisch und Englisch** – anhand von Rechtschreibung, Buchstaben und Sprachmarkern. |
+| **Jede Sprache** | Die Sprachen kommen aus den aktiven Eingabequellen deines Macs. Füge *German* in den Systemeinstellungen hinzu – und Hidwint kann Deutsch. Vorlagen für 14 Sprachen, eigene Regeln und eigene Sprachen im Tab *Languages*. |
+| **Nahe Sprachen** | Unterscheidet nicht nur Latein und Kyrillisch, sondern auch **Belarussisch und Russisch**, **Polnisch und Englisch** – anhand von Rechtschreibung, Buchstaben und Sprachmarkern. |
 | **Belarussische Marker** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… und eine Liste typischer Wörter. macOS hat keine belarussische Rechtschreibprüfung, deshalb übernehmen das die Marker. |
 | **Layout pro App** | Terminal immer in ABC, der Messenger immer auf Belarussisch – das Layout wird gesetzt, sobald die App in den Vordergrund kommt. |
 | **Nie in …** | In Terminals, IDEs und Passwortmanagern ist die Autokorrektur standardmäßig aus; ein Schalter fügt die aktuelle App hinzu. |
@@ -59,7 +60,7 @@ Tasten: g h b d t n
   ABC          → "ghbdtn"   (en)
   Polish Pro   → "ghbdtn"   (pl)
   RussianWin   → "привет"   (ru)
-  Byelorussian → "прівет"   (be)
+  Belarusian   → "прівет"   (be)
 ```
 
 Unabhängige Regeln bewerten jeden Kandidaten: die Rechtschreibprüfung des Systems, Sprachmarker,
@@ -121,7 +122,8 @@ docs/                Architektur, Bildschirmfotos
 
 ## Roadmap
 
-- [ ] Beliebige Sprachen: erkannt anhand der macOS-Eingabequellen, fertige Vorlagen (Spanisch, Deutsch, Französisch, Ukrainisch …) und eigene Sprachen mit eigenen Regeln
+- [x] Beliebige Sprachen: macOS-Eingabequellen, Vorlagen und eigene Sprachen mit eigenen Regeln
+- [ ] Buchstaben über Tottasten (`´` + `a` → `á`)
 - [ ] Korrektur auch bei Return / Tab, nicht nur bei Leerzeichen
 - [ ] Polnische Buchstaben über ⌥ in Polish Pro
 - [ ] Marker-Editor in den Einstellungen

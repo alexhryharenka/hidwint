@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Una pequeña app de la barra de menús de macOS que corrige automáticamente el texto escrito con la distribución de teclado equivocada.</b><br>
-  Bielorruso · inglés · polaco · ruso
+  Cualquier idioma con distribución de teclado · ajustes para 14 idiomas · tus propias reglas
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ de menús que gira cada vez que cambia tu teclado.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="640" alt="Ventana de ajustes">
+  <img src="docs/screenshots/languages-dark.png" width="640" alt="Ventana de ajustes">
 </p>
 
 ## Funciones
@@ -41,7 +41,8 @@ de menús que gira cada vez que cambia tu teclado.
 |---|---|
 | **Modo automático** | Tras un espacio, la palabra escrita con la distribución equivocada se reescribe y se cambia la distribución. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
 | **Doble Mayúsculas** | Pulsa Shift dos veces para convertir la última palabra o el texto seleccionado. Justo después de una corrección automática, el doble Shift la **deshace** y guarda la palabra como excepción. |
-| **Cuatro idiomas, dos alfabetos** | Distingue no solo latino y cirílico, sino también **bielorruso y ruso**, **polaco e inglés**, por ortografía, letras y marcadores de idioma. |
+| **Cualquier idioma** | Los idiomas se toman de las fuentes de entrada activas en tu Mac. Añade *Spanish* en Ajustes del Sistema y Hidwint ya sabe español. Ajustes predefinidos para 14 idiomas, reglas e idiomas propios en la pestaña *Languages*. |
+| **Idiomas cercanos** | Distingue no solo latino y cirílico, sino también **bielorruso y ruso**, **polaco e inglés**, por ortografía, letras y marcadores de idioma. |
 | **Marcadores del bielorruso** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… y una lista de palabras típicas. macOS no tiene corrector bielorruso, así que los marcadores hacen el trabajo. |
 | **Distribución por app** | Terminal siempre en ABC, el mensajero siempre en bielorruso: la distribución se aplica cuando la app pasa al frente. |
 | **Nunca en…** | La autocorrección está desactivada por defecto en terminales, IDE y gestores de contraseñas; un interruptor añade la app actual. |
@@ -59,7 +60,7 @@ teclas: g h b d t n
   ABC          → "ghbdtn"   (en)
   Polish Pro   → "ghbdtn"   (pl)
   RussianWin   → "привет"   (ru)
-  Byelorussian → "прівет"   (be)
+  Belarusian   → "прівет"   (be)
 ```
 
 Varias reglas independientes puntúan a cada candidato: el corrector ortográfico del sistema,
@@ -121,7 +122,8 @@ docs/                arquitectura, capturas
 
 ## Hoja de ruta
 
-- [ ] Cualquier idioma: detectado a partir de las fuentes de entrada de macOS, ajustes predefinidos (español, alemán, francés, ucraniano…) e idiomas propios con tus reglas
+- [x] Cualquier idioma: fuentes de entrada de macOS, ajustes predefinidos e idiomas propios con tus reglas
+- [ ] Letras con teclas muertas (`´` + `a` → `á`)
 - [ ] Corregir también con Return / Tab, no solo con espacio
 - [ ] Letras polacas con ⌥ en Polish Pro
 - [ ] Editor de marcadores en los ajustes

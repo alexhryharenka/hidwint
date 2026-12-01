@@ -57,10 +57,11 @@ enforced by the compiler, not by convention.
 ```
 HidwintCore/
   Domain/       KeyStroke, KeyboardLayout, LayoutID, Language, LanguageProfile, LanguageMarker,
-                TypedWord, KeyEvent, AppSettings, Tuning, SeedLanguageProfiles
+                TypedWord, KeyEvent, AppSettings, Tuning
   Ports/        protocols implemented by HidwintPlatform
   Conversion/   LayoutConverter, SourceLayoutDetector, WordKeyClassifier, target choosers
-  Detection/    LanguageDetector, LanguageLayoutResolver, ContextTracker, Rules/
+  Detection/    LanguageDetector, LanguageLayoutResolver, LanguageCatalog,
+                LanguageAssigningLayoutProvider, ContextTracker, Rules/
   Correction/   AutoCorrectionPolicy, CorrectionGuard, Guards/
   Gestures/     WordBuffer, DoubleShiftDetector
   UseCases/     AutoSwitch, ConvertLastWord, ConvertSelection, ApplyAppLayout,
@@ -99,11 +100,47 @@ from.
 
 **Layouts are read from the system**, not hard-coded: `UCKeyTranslateLayoutBuilder` asks macOS what
 each key produces in each enabled input source and builds a two-way `KeyboardLayout` map. Any layout
-the user installs — Polish Pro, RussianWin, Byelorussian — just works.
+the user installs — Polish Pro, RussianWin, Belarusian, German — just works.
 
 ## 4. Language detection
 
-`LanguageLayoutResolver` maps each installed layout to a `Language` (be / en / pl / ru). For a word,
+### Where languages come from
+
+A `Language` is just a BCP-47 code (`be`, `de`, `pt-br`), not a closed list. The set of languages is the set of
+**keyboard layouts enabled on the Mac**:
+
+1. macOS reports the languages of every input source (`kTISPropertyInputSourceLanguages`: German → `de`,
+   Polish Pro → `pl`, Belarusian → `be`). `LanguageLayoutResolver` takes the primary one.
+2. `LanguageAssigningLayoutProvider` applies the user's own assignments on top ("this layout types my custom
+   language"), so every consumer sees the same picture.
+3. `LanguageCatalog` finds the rules for the language in two layers:
+   - the user's profile — `~/Library/Application Support/Hidwint/Languages/<code>.json`;
+   - the bundled preset — `Hidwint.app/Contents/Resources/Languages/<code>.json`
+     (a regional code falls back to its base language: `pt-br` → `pt`).
+
+   A language with neither still works through the system spellchecker.
+4. Languages the user switched off in Settings are never offered as targets.
+
+Profile file format (lists are space-separated, markers grouped by kind and weight):
+
+```json
+{
+  "language": "be",
+  "name": "Belarusian",
+  "vowels": "аеёіоуыэюя",
+  "forbiddenLetters": "иъщ",
+  "commonWords": "і у ў а з не на па",
+  "markers": {
+    "letter":   { "medium": ["ў", "і"] },
+    "sequence": { "strong": ["аў", "еў", "оў"], "weak": ["дз", "дж"] },
+    "word":     { "strong": ["гэта", "дзякуй", "трэба"] }
+  }
+}
+```
+
+### Scoring
+
+For a word,
 `LanguageDetector` builds one `Candidate` per layout and sums the scores of independent rules
 (**Strategy** pattern, each rule is a `LanguageScoringRule`):
 
@@ -124,19 +161,19 @@ Example — the keys `u ' n f`:
 ABC           u'nf   no vowel pattern, not a word            → low
 RussianWin    гэта   ru dictionary accepts it, but it is a
                      Belarusian marker word (ForeignWordRule) → medium
-Byelorussian  гэта   strong Belarusian marker word           → high   ✔
+Belarusian    гэта   strong Belarusian marker word           → high   ✔
 ```
 
-Language profiles (vowels, forbidden letters, markers, common words) live in
-`SeedLanguageProfiles.swift` as plain data, so they are covered by the same unit tests as the logic.
-All weights and thresholds are in `Domain/Tuning.swift`.
+`ForeignWordRule` only looks at languages competing for the current word, so a German marker word never
+penalises English unless a German layout is installed. The unit tests load the real preset files, so the
+shipped data is tested together with the logic. All weights and thresholds are in `Domain/Tuning.swift`.
 
 ## 5. Correction policy and guards
 
 Scoring says which candidate is best; `AutoCorrectionPolicy` decides whether to *act*:
 
 1. Candidates whose text equals what was typed are never targets (ABC ≈ Polish Pro and
-   RussianWin ≈ Byelorussian on most keys) — this prevents RU↔BY and EN↔PL flip-flopping.
+   RussianWin ≈ Belarusian on most keys) — this prevents RU↔BY and EN↔PL flip-flopping.
 2. The current score is the best of those identical candidates.
 3. The winner must reach `minWinningScore` and beat the current score by `autoSwitchMargin`
    (a larger `shortWordMargin` for two-letter words).
@@ -181,6 +218,7 @@ clipboard is snapshotted and restored. Temporary pasteboard items are marked
 | Password fields | `IsSecureEventInputEnabled` | `SecureInputService` |
 | Front app | `NSWorkspace` notifications | `WorkspaceAppObserver` |
 | Settings | `UserDefaults`, JSON, tolerant decoding | `UserDefaultsSettingsRepository` |
+| Language rules | JSON files in Application Support | `FileLanguageProfilesRepository` |
 | Launch at login | `SMAppService` | `LoginItemService` |
 | Logs | `os.Logger` (never logs typed text) | `OSLogger` |
 
@@ -205,11 +243,9 @@ so the Accessibility grant survives rebuilds.
 
 ## 9. Extending Hidwint
 
-**A new language** (e.g. Ukrainian)
-1. Add a case to `Language` and its script.
-2. Add a `LanguageProfile` to `SeedLanguageProfiles` (vowels, forbidden letters, markers, common words).
-3. Teach `LanguageLayoutResolver` the layout name.
-4. Add tests. Nothing else changes — the rules read profiles, not language names.
+**A new language** — no code at all:
+- as a user: *Settings → Languages → Add a language…* (or just enable its layout in macOS);
+- as a contributor: add `Resources/Languages/<code>.json` and a test that types a word in it.
 
 **A new scoring rule** — conform to `LanguageScoringRule`, test it, register it in
 `AppContainer.makeLanguageDetector()`.

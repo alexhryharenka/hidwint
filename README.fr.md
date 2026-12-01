@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Une petite app de la barre des menus macOS qui corrige automatiquement le texte tapé avec la mauvaise disposition de clavier.</b><br>
-  Biélorusse · anglais · polonais · russe
+  Toute langue avec une disposition de clavier · préréglages pour 14 langues · vos propres règles
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="640" alt="Fenêtre des réglages">
+  <img src="docs/screenshots/languages-dark.png" width="640" alt="Fenêtre des réglages">
 </p>
 
 ## Fonctionnalités
@@ -41,7 +41,8 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
 |---|---|
 | **Mode automatique** | Après une espace, un mot tapé dans la mauvaise disposition est retapé et la disposition est changée. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
 | **Double Maj** | Appuyez deux fois sur Maj pour convertir le dernier mot ou le texte sélectionné. Juste après une correction automatique, le double Maj l'**annule** et retient le mot comme exception. |
-| **Quatre langues, deux alphabets** | Distingue non seulement le latin et le cyrillique, mais aussi **le biélorusse du russe** et **le polonais de l'anglais**, grâce à l'orthographe, aux lettres et aux marqueurs de langue. |
+| **Toute langue** | Les langues viennent des méthodes de saisie activées sur votre Mac. Ajoutez *French* dans les Réglages Système et Hidwint connaît le français. Préréglages pour 14 langues, règles et langues personnalisées dans l'onglet *Languages*. |
+| **Langues proches** | Distingue non seulement le latin et le cyrillique, mais aussi **le biélorusse du russe** et **le polonais de l'anglais**, grâce à l'orthographe, aux lettres et aux marqueurs de langue. |
 | **Marqueurs du biélorusse** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… et une liste de mots typiques. macOS n'a pas de correcteur biélorusse : les marqueurs font le travail. |
 | **Disposition par app** | Terminal toujours en ABC, la messagerie toujours en biélorusse : la disposition est appliquée quand l'app passe au premier plan. |
 | **Jamais dans…** | La correction automatique est désactivée par défaut dans les terminaux, les IDE et les gestionnaires de mots de passe ; un interrupteur ajoute l'app active. |
@@ -59,7 +60,7 @@ touches : g h b d t n
   ABC          → "ghbdtn"   (en)
   Polish Pro   → "ghbdtn"   (pl)
   RussianWin   → "привет"   (ru)
-  Byelorussian → "прівет"   (be)
+  Belarusian   → "прівет"   (be)
 ```
 
 Des règles indépendantes notent chaque candidat : le correcteur orthographique du système, les
@@ -121,7 +122,8 @@ docs/                architecture, captures
 
 ## Feuille de route
 
-- [ ] N'importe quelle langue : détectée depuis les méthodes de saisie de macOS, préréglages (espagnol, allemand, français, ukrainien…) et langues personnalisées avec vos propres règles
+- [x] N'importe quelle langue : méthodes de saisie de macOS, préréglages et langues personnalisées
+- [ ] Lettres avec touches mortes (`´` + `a` → `á`)
 - [ ] Corriger aussi avec Retour / Tab, pas seulement avec l'espace
 - [ ] Lettres polonaises avec ⌥ dans Polish Pro
 - [ ] Éditeur de marqueurs dans les réglages

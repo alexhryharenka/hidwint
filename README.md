@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A tiny macOS menu-bar app that fixes text typed in the wrong keyboard layout — automatically.</b><br>
-  Belarusian · English · Polish · Russian
+  Any language you have a keyboard for · presets for 14 languages · your own rules
 </p>
 
 <p align="center">
@@ -39,7 +39,11 @@ that spins every time it switches your keyboard.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="640" alt="Settings window">
+  <img src="docs/screenshots/languages-dark.png" width="640" alt="Languages found on this Mac">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/language-editor-light.png" width="420" alt="Editing the rules of a language">
 </p>
 
 <details>
@@ -53,8 +57,10 @@ that spins every time it switches your keyboard.
 |---|---|
 | **Automatic mode** | After a space, a word typed in the wrong layout is retyped and the layout is switched. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
 | **Double Shift** | Press Shift twice to convert the last word, or the selected text if nothing was just typed. Right after an automatic correction, double Shift **undoes** it and remembers the word as an exception. |
-| **Four languages, two scripts** | Distinguishes not only Latin vs Cyrillic, but **Belarusian vs Russian** and **Polish vs English** — by spelling, letters and language markers. |
-| **Belarusian markers** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… plus a list of typical words. macOS has no Belarusian spellchecker, so markers do the job. |
+| **Any language** | Languages are taken from the input sources enabled on your Mac. Add *German* in System Settings and Hidwint knows German — no list to maintain. |
+| **Presets** | Ready-made rules for Belarusian, Czech, Dutch, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Swedish, Turkish and Ukrainian. Any language with a macOS dictionary works even without one. |
+| **Your own rules** | Tune a preset or add a language: vowels, letters it never uses, frequent words and markers — letters, letter combinations, words and phrases with a strong / medium / weak weight. Reset to the preset at any time. |
+| **Close languages apart** | Not only Latin vs Cyrillic: **Belarusian vs Russian**, **Polish vs English**, **German QWERTZ vs ABC**. Belarusian has no macOS dictionary, so markers like `ў`, `дз`, `аў`, `гэта` do the job. |
 | **Per-app layouts** | Terminal always in ABC, messenger always in Belarusian — the layout is applied when the app comes to the front. |
 | **Never in…** | Auto-correction is off by default in terminals, IDEs and password managers; one toggle adds the current app to the list. |
 | **Exceptions** | Words you never want corrected (`ok`, slang, product names). Undoing a correction adds one automatically. |
@@ -64,14 +70,14 @@ that spins every time it switches your keyboard.
 ## How it decides
 
 Every finished word is turned back into the **keys** you pressed and re-read in each installed layout,
-giving one candidate per language:
+giving one candidate per language (the language of each layout comes from macOS):
 
 ```
 keys:  g h b d t n
   ABC         → "ghbdtn"   (en)
   Polish Pro  → "ghbdtn"   (pl)
   RussianWin  → "привет"   (ru)
-  Byelorussian→ "прівет"   (be)
+  Belarusian  → "прівет"   (be)
 ```
 
 Each candidate is scored by a set of independent rules — system spellchecker, language markers,
@@ -118,7 +124,8 @@ icon is hidden behind the notch on a crowded menu bar.
 
 - Key events are read by a **listen-only** event tap; Hidwint never delays or blocks your typing.
 - Only the current word is kept in memory, and it is dropped on the next word, app switch or click.
-- Typed text is **never logged or written to disk**. The only stored words are your own exceptions.
+- Typed text is **never logged or written to disk**. The only stored words are your own exceptions and language rules
+  (`~/Library/Application Support/Hidwint/Languages`).
 - Nothing leaves your Mac: no network code at all.
 
 ## Project layout
@@ -130,14 +137,15 @@ Sources/
   HidwintUI/         SwiftUI views + view models, pinwheel logo
   Hidwint/           app entry point and composition root
 Tests/HidwintCoreTests/   unit tests for the core (fakes, real key codes)
-Resources/           Info.plist, app icon
+Resources/           Info.plist, app icon, Languages/*.json presets
 scripts/             build, install, icon and screenshot tools
 docs/                architecture notes, screenshots
 ```
 
 ## Roadmap
 
-- [ ] Any language: detected from the macOS input sources, built-in presets (Spanish, German, French, Ukrainian…), custom languages with your own rules
+- [x] Any language: detected from the macOS input sources, presets, custom languages with your own rules
+- [ ] Letters typed with dead keys (`´` + `a` → `á`)
 - [ ] Correct on Return / Tab, not only on space
 - [ ] Polish letters typed with ⌥ in Polish Pro
 - [ ] Marker editor in Settings (custom words and phrases per language)
