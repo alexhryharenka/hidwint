@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a> ·
-  <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a>
+  <b>English</b> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> ·
+  <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a>
 </p>
 
 ---

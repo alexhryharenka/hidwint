@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a> ·
-  <a href="README.es.md">Español</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a>
+  <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <b>Deutsch</b> ·
+  <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.be.md">Беларуская</a>
 </p>
 
 ---
