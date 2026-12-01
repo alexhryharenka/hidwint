@@ -143,12 +143,12 @@ docs/                arquitectura, capturas
 ## Hoja de ruta
 
 - [x] Cualquier idioma: fuentes de entrada de macOS, ajustes predefinidos e idiomas propios con tus reglas
-- [ ] Letras con teclas muertas (`´` + `a` → `á`)
 - [x] Cambio a mitad de palabra, sin esperar al espacio
 - [x] Corregir palabras cortas antes de una palabra corregida (`z ,s` → `я бы`)
+- [x] Editor de marcadores en los ajustes
+- [ ] Letras con teclas muertas (`´` + `a` → `á`)
 - [ ] Corregir también con Return / Tab, no solo con espacio
 - [ ] Letras polacas con ⌥ en Polish Pro
-- [ ] Editor de marcadores en los ajustes
 - [ ] Marcadores de frases («як справы», «dzień dobry»)
 - [ ] `Package.swift` para SwiftPM
 - [ ] Versión firmada y notarizada

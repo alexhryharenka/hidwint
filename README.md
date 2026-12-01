@@ -166,12 +166,12 @@ docs/                architecture notes, screenshots
 ## Roadmap
 
 - [x] Any language: detected from the macOS input sources, presets, custom languages with your own rules
-- [ ] Letters typed with dead keys (`´` + `a` → `á`)
 - [x] Switch mid-word, without waiting for the space
 - [x] Fix short words before a corrected word (`z ,s` → `я бы`)
+- [x] Marker editor in Settings (custom words and phrases per language)
+- [ ] Letters typed with dead keys (`´` + `a` → `á`)
 - [ ] Correct on Return / Tab, not only on space
 - [ ] Polish letters typed with ⌥ in Polish Pro
-- [ ] Marker editor in Settings (custom words and phrases per language)
 - [ ] Phrase markers ("як справы", "dzień dobry")
 - [ ] `Package.swift` for SwiftPM / IDE indexing
 - [ ] Signed and notarized release build

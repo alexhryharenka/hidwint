@@ -143,12 +143,12 @@ docs/                Architektur, Bildschirmfotos
 ## Roadmap
 
 - [x] Beliebige Sprachen: macOS-Eingabequellen, Vorlagen und eigene Sprachen mit eigenen Regeln
-- [ ] Buchstaben über Tottasten (`´` + `a` → `á`)
 - [x] Wechsel mitten im Wort, ohne auf das Leerzeichen zu warten
 - [x] Kurze Wörter vor einem korrigierten Wort mitkorrigieren (`z ,s` → `я бы`)
+- [x] Marker-Editor in den Einstellungen
+- [ ] Buchstaben über Tottasten (`´` + `a` → `á`)
 - [ ] Korrektur auch bei Return / Tab, nicht nur bei Leerzeichen
 - [ ] Polnische Buchstaben über ⌥ in Polish Pro
-- [ ] Marker-Editor in den Einstellungen
 - [ ] Phrasen-Marker („як справы“, „dzień dobry“)
 - [ ] `Package.swift` für SwiftPM
 - [ ] Signierte und notarisierte Version

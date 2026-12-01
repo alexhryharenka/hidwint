@@ -143,12 +143,12 @@ docs/                architecture, captures
 ## Feuille de route
 
 - [x] N'importe quelle langue : méthodes de saisie de macOS, préréglages et langues personnalisées
-- [ ] Lettres avec touches mortes (`´` + `a` → `á`)
 - [x] Changement en cours de mot, sans attendre l'espace
 - [x] Corriger les mots courts avant un mot corrigé (`z ,s` → `я бы`)
+- [x] Éditeur de marqueurs dans les réglages
+- [ ] Lettres avec touches mortes (`´` + `a` → `á`)
 - [ ] Corriger aussi avec Retour / Tab, pas seulement avec l'espace
 - [ ] Lettres polonaises avec ⌥ dans Polish Pro
-- [ ] Éditeur de marqueurs dans les réglages
 - [ ] Marqueurs de phrases (« як справы », « dzień dobry »)
 - [ ] `Package.swift` pour SwiftPM
 - [ ] Version signée et notarisée
