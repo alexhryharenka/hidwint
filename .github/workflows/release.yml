@@ -1,0 +1,37 @@
+name: Release
+
+# Pushing a tag like v0.2.0 builds Hidwint on a GitHub Mac and publishes a release with the zip,
+# its SHA-256 and the version's CHANGELOG section.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests and app build
+        run: scripts/build.sh all
+
+      - name: Package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ZIP="build/Hidwint-$VERSION.zip"
+          ditto -c -k --keepParent build/Hidwint.app "$ZIP"
+          (cd build && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
+          scripts/release-notes.sh "$VERSION" > build/release-notes.md
+          printf '\n---\nSHA-256: `%s`\n' "$(cut -d' ' -f1 "$ZIP.sha256")" >> build/release-notes.md
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "build/Hidwint-$VERSION.zip" "build/Hidwint-$VERSION.zip.sha256" \
+            --title "Hidwint $VERSION" --notes-file build/release-notes.md --verify-tag \
+            $([[ "$VERSION" == *-* ]] && echo --prerelease)
