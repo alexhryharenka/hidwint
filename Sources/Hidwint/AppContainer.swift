@@ -111,15 +111,19 @@ final class AppContainer {
 
         let spellChecker = NSSpellCheckerAdapter()
         let secureInput = SecureInputService()
+        let context = ContextTracker()
+        let lookBack = ShortWordLookBack(profiles: languages, spellChecker: spellChecker)
         let autoSwitch = AutoSwitchUseCase(
             buffer: buffer, layouts: layouts,
             detector: makeLanguageDetector(spellChecker: spellChecker, profiles: languages),
-            policy: makeCorrectionPolicy(secureInput: secureInput), context: ContextTracker(), typer: keyboard,
+            policy: makeCorrectionPolicy(secureInput: secureInput), lookBack: lookBack, context: context,
+            typer: keyboard,
             switcher: inputSources, settings: settings, logger: logger)
         let midWordSwitch = MidWordSwitchUseCase(
             buffer: buffer, layouts: layouts,
             detector: makePrefixDetector(prefixes: spellChecker, profiles: languages),
-            policy: makeMidWordPolicy(secureInput: secureInput), typer: keyboard,
+            policy: makeMidWordPolicy(secureInput: secureInput), lookBack: lookBack, context: context,
+            typer: keyboard,
             switcher: inputSources, settings: settings, logger: logger)
 
         return KeyboardSessionCoordinator(

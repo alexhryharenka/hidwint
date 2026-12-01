@@ -10,12 +10,18 @@ public final class MidWordSwitchUseCase {
         let strokes: [KeyStroke]
         let source: LayoutID
         let target: LayoutID
+        /// Short words before it fixed together with it (look-back), as originally typed.
+        let previous: [TypedWord]
+        let previousTyped: String
+        let previousConverted: String
     }
 
     private let buffer: WordBuffer
     private let layouts: KeyboardLayoutProviding
     private let detector: LanguageDetector
     private let policy: MidWordPolicy
+    private let lookBack: ShortWordLookBack
+    private let context: ContextTracker
     private let typer: KeystrokeTyping
     private let switcher: InputSourceSwitching
     private let settings: SettingsRepository
@@ -29,12 +35,15 @@ public final class MidWordSwitchUseCase {
 
     public init(
         buffer: WordBuffer, layouts: KeyboardLayoutProviding, detector: LanguageDetector, policy: MidWordPolicy,
-        typer: KeystrokeTyping, switcher: InputSourceSwitching, settings: SettingsRepository, logger: Logging
+        lookBack: ShortWordLookBack, context: ContextTracker, typer: KeystrokeTyping, switcher: InputSourceSwitching,
+        settings: SettingsRepository, logger: Logging
     ) {
         self.buffer = buffer
         self.layouts = layouts
         self.detector = detector
         self.policy = policy
+        self.lookBack = lookBack
+        self.context = context
         self.typer = typer
         self.switcher = switcher
         self.settings = settings
@@ -60,12 +69,25 @@ public final class MidWordSwitchUseCase {
         let ranked = detector.rank(word.strokes, typedIn: source, among: candidates, context: DetectionContext())
         guard let target = policy.decide(ranked, typedText: typed) else { return false }
 
+        let lookBackCount =
+            current.isLookBackEnabled
+            ? lookBack.countToFix(
+                buffer.recentWords, source: source, target: target,
+                recentLanguage: context.dominantLanguage(in: bundleID ?? ""), layouts: layouts.availableLayouts,
+                exceptions: current.autoSwitchExceptions) : 0
+        let run = RunRewrite(buffer: buffer, source: source, target: target, count: lookBackCount)
+
         // Layout first: keys typed right after the fix already land in the new layout.
         switcher.select(target.layout.id)
-        replace(typed, with: target.text)
+        replace(run.typedText + typed, with: run.convertedText + target.text)
+        run.apply(to: buffer)
         buffer.replaceLastWord(with: TypedWord(strokes: word.strokes, layoutID: target.layout.id))
-        lastSwitch = Switch(strokes: word.strokes, source: source.id, target: target.layout.id)
-        logger.debug("Switched mid-word \(source.id) → \(target.layout.id) after \(word.strokes.count) keys")
+        lastSwitch = Switch(
+            strokes: word.strokes, source: source.id, target: target.layout.id, previous: run.original,
+            previousTyped: run.typedText, previousConverted: run.convertedText)
+        logger.debug(
+            "Switched mid-word \(source.id) → \(target.layout.id) after \(word.strokes.count) keys, \(run.count) before"
+        )
         return true
     }
 
@@ -84,8 +106,13 @@ public final class MidWordSwitchUseCase {
         lastSwitch = nil
 
         let original = converter.render(word.strokes, in: source, fallback: target)
-        replace(converter.render(word.strokes, in: target) + word.trailing, with: original + word.trailing)
+        replace(
+            change.previousConverted + converter.render(word.strokes, in: target) + word.trailing,
+            with: change.previousTyped + original + word.trailing)
         switcher.select(source.id)
+        if !change.previous.isEmpty {
+            buffer.replaceRecentWords(with: Array(buffer.recentWords.dropLast(change.previous.count)) + change.previous)
+        }
         let restored = TypedWord(strokes: word.strokes, trailing: word.trailing, layoutID: source.id)
         buffer.replaceLastWord(with: restored)
         if word.trailing.isEmpty {

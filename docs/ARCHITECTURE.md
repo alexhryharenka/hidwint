@@ -216,6 +216,24 @@ typed in its own layout must never switch, and typed in the other script's layou
 own language. On BY/EN/PL/RU: 0 false switches in ~1,100 regular words, 100 % precision over ~1,900
 switches, at the 4th key on average; with rare English words from `/usr/share/dict` 1 false switch in 1,000.
 
+### Short words before a corrected word (look-back)
+
+One or two letters cannot be judged alone (`z` is even a Polish word), so `z ,s yfxfk` used to become
+`z ,s начал`. `WordBuffer` keeps up to three previous words of the current *run* (single spaces only;
+a click, caret move, Backspace across words or app switch ends the run). When a word is corrected, at the
+Space or mid-word, `ShortWordLookBack` walks back from it and stops at the first word that fails:
+
+1. same source layout, ≤ 3 keys, exactly one space after it, no digits, not an exception;
+2. in the corrected word's language it is a **frequent** word (`commonWords`: `я`, `бы`, `что`) —
+   dictionary words do not count here, so `in` never becomes the abbreviation `шт`;
+3. as typed it is not a word of the language of the text before it (`ContextTracker`): Polish `z` in a
+   Polish sentence stays, `z` before a Russian word does not.
+
+`RunRewrite` retypes the whole run in one batch; double Shift restores it, and only the corrected word
+becomes an exception. `scripts/calibrate-midword.sh` lists, per language pair, how many frequent short
+words are fixed and which ones collide with real words on the other side (e.g. `ds` is in the macOS
+Polish dictionary, so `ds` → `вы` waits for non-Polish context).
+
 ## 6. Double Shift
 
 `DoubleShiftDetector` recognises two short Shift taps (each shorter than `shiftTapMaxHold`, gap

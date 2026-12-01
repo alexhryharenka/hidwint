@@ -72,6 +72,10 @@ public final class SettingsViewModel: ObservableObject {
         update { $0.isMidWordSwitchEnabled = enabled }
     }
 
+    public func setLookBackEnabled(_ enabled: Bool) {
+        update { $0.isLookBackEnabled = enabled }
+    }
+
     // MARK: Automatic switching: excluded apps and exceptions
 
     /// Display name for an exclusion pattern (`com.jetbrains.*` → "JetBrains IDEs").

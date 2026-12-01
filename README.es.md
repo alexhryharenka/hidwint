@@ -40,6 +40,7 @@ de menús que gira cada vez que cambia tu teclado.
 | | |
 |---|---|
 | **Modo automático** | Tras un espacio, la palabra escrita con la distribución equivocada se reescribe y se cambia la distribución. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Palabras cortas antes** | Una o dos letras no bastan para decidir, pero la palabra siguiente sí. Cuando `yfxfk` se corrige a `начал`, las palabras cortas justo antes también se corrigen si solo tienen sentido en su idioma: `z ,s yfxfk` → `я бы начал`. Una palabra real del texto anterior (la `z` polaca en una frase polaca) se queda. |
 | **Cambio a mitad de palabra** | Opcional: sin esperar al espacio. En cuanto las primeras letras están seguro en la distribución equivocada, se corrigen y se cambia la distribución, así el resto de una palabra larga ya sale bien: `ghbd` → `прив`, luego `етствую`. Medido con los diccionarios de este Mac: ningún cambio en falso con palabras normales, hacia la 4.ª tecla. |
 | **Doble Mayúsculas** | Pulsa Shift dos veces para convertir la última palabra o el texto seleccionado. Justo después de una corrección automática, el doble Shift la **deshace** y guarda la palabra como excepción. |
 | **Cualquier idioma** | Los idiomas se toman de las fuentes de entrada activas en tu Mac. Añade *Spanish* en Ajustes del Sistema y Hidwint ya sabe español. Ajustes predefinidos para 14 idiomas, reglas e idiomas propios en la pestaña *Languages*. |
@@ -127,6 +128,7 @@ docs/                arquitectura, capturas
 - [x] Cualquier idioma: fuentes de entrada de macOS, ajustes predefinidos e idiomas propios con tus reglas
 - [ ] Letras con teclas muertas (`´` + `a` → `á`)
 - [x] Cambio a mitad de palabra, sin esperar al espacio
+- [x] Corregir palabras cortas antes de una palabra corregida (`z ,s` → `я бы`)
 - [ ] Corregir también con Return / Tab, no solo con espacio
 - [ ] Letras polacas con ⌥ en Polish Pro
 - [ ] Editor de marcadores en los ajustes

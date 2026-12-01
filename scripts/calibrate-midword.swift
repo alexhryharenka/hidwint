@@ -118,4 +118,42 @@ struct Quiet: Logging {
     print(String(format: "Precision: %.1f%% (%d right of %d mid-word switches)", switches == 0 ? 0 : 100 * Double(totalRight) / Double(switches), totalRight, switches))
 }
 
-MainActor.assumeIsolated { run() }
+/// Look-back: frequent short words of each language typed in another script's layout.
+/// "fixed" = always fixed before a corrected word; "collision" = what was typed is itself a word of the
+/// source side, so it is kept when the text before is in that language and fixed otherwise.
+@MainActor func lookBackReport(presetsDirectory: URL) {
+    let presets = ((try? FileManager.default.contentsOfDirectory(at: presetsDirectory, includingPropertiesForKeys: nil)) ?? [])
+        .filter { $0.pathExtension == "json" }
+        .compactMap { (try? Data(contentsOf: $0)).flatMap { try? LanguageProfile.decode(from: $0) } }
+    let catalog = LanguageCatalog(presets: presets, user: NoUserProfiles())
+    let layouts = TISInputSourceService(logger: Quiet()).availableLayouts
+    let resolver = LanguageLayoutResolver()
+    let spelling = NSSpellCheckerAdapter()
+    let converter = LayoutConverter()
+    print("\nLook-back (short frequent words typed in the other script's layout):")
+    for target in layouts {
+        guard let language = resolver.language(of: target), let profile = catalog.profile(for: language) else { continue }
+        for source in layouts where source.script != target.script {
+            var fixed = 0
+            var collisions: [String] = []
+            for word in profile.commonWords.sorted() where word.count <= Tuning.lookBackMaxLetters {
+                let strokes = word.compactMap(target.keyStroke(for:))
+                guard strokes.count == word.count else { continue }
+                let typed = converter.render(strokes, in: source)
+                let readers = layouts.filter { converter.render(strokes, in: $0) == typed }
+                let typedWordOf = resolver.languages(of: readers).first { reader in
+                    catalog.profile(for: reader)?.commonWords.contains(typed) == true
+                        || (typed.count > 1 && typed.allSatisfy(\.isLetter) && spelling.isValidWord(typed, in: reader) == true)
+                }
+                if let other = typedWordOf { collisions.append("\(typed)(\(other.code))→\(word)") } else { fixed += 1 }
+            }
+            print("  \(language.code) typed on \(source.name): \(fixed) fixed, \(collisions.count) collisions"
+                + (collisions.isEmpty ? "" : ": " + collisions.joined(separator: ", ")))
+        }
+    }
+}
+
+MainActor.assumeIsolated {
+    run()
+    lookBackReport(presetsDirectory: URL(fileURLWithPath: CommandLine.arguments[2]))
+}

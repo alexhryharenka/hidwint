@@ -27,6 +27,13 @@ struct GeneralSettingsView: View {
                             + "(ghbd → прив), fix them and type the rest of the word in the right one.")
                 }
                 .disabled(!viewModel.settings.isAutoSwitchEnabled)
+                Toggle(isOn: boolBinding(\.isLookBackEnabled) { viewModel.setLookBackEnabled($0) }) {
+                    Text("Fix short words before")
+                    Text(
+                        "When a word is fixed, also fix the one- to three-letter words right before it that "
+                            + "make sense only in its language: z ,s yfxfk → я бы начал.")
+                }
+                .disabled(!viewModel.settings.isAutoSwitchEnabled)
                 Toggle(isOn: boolBinding(\.isDoubleShiftEnabled) { viewModel.setDoubleShiftEnabled($0) }) {
                     Text("Double Shift")
                     Text("Press Shift twice to convert the last word or the selected text.")

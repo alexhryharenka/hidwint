@@ -19,14 +19,16 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
             let chooser = ScriptPreferenceTargetChooser(settings: self.settings)
             let spellChecker = FakeSpellChecker()
             let profiles = TestLanguages.catalog()
+            let context = ContextTracker()
+            let lookBack = ShortWordLookBack(profiles: profiles, spellChecker: spellChecker)
             let autoSwitch = AutoSwitchUseCase(
                 buffer: buffer, layouts: provider,
                 detector: LanguageDetector(rules: [
                     SpellCheckRule(spellChecker: spellChecker), MarkerRule(profiles: profiles),
                     ForbiddenLetterRule(profiles: profiles), NoVowelRule(profiles: profiles),
                 ]),
-                policy: AutoCorrectionPolicy(guards: [MinLengthGuard()]),
-                context: ContextTracker(), typer: typer, switcher: switcher, settings: self.settings,
+                policy: AutoCorrectionPolicy(guards: [MinLengthGuard()]), lookBack: lookBack,
+                context: context, typer: typer, switcher: switcher, settings: self.settings,
                 logger: SilentLogger())
             let midWordSwitch = MidWordSwitchUseCase(
                 buffer: buffer, layouts: provider,
@@ -34,7 +36,8 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
                     PrefixCompletionRule(prefixes: spellChecker), PrefixMarkerRule(profiles: profiles),
                     PrefixForbiddenRule(profiles: profiles),
                 ]),
-                policy: MidWordPolicy(guards: [ExceptionPrefixGuard()]), typer: typer, switcher: switcher,
+                policy: MidWordPolicy(guards: [ExceptionPrefixGuard()]), lookBack: lookBack, context: context,
+                typer: typer, switcher: switcher,
                 settings: self.settings, logger: SilentLogger())
             coordinator = KeyboardSessionCoordinator(
                 buffer: buffer,
@@ -171,6 +174,13 @@ enum KeyboardSessionCoordinatorTests: TestSuite {
                 settings: AppSettings(isMidWordSwitchEnabled: true, autoSwitchExceptions: ["ghbdtn"]))
             fixture.type("ghbdtn")
             expectEqual(fixture.typer.actions, [])
+        },
+        TestCase("mid-word with look-back: z ,s ghbd becomes я бы прив") {
+            let fixture = Fixture(settings: AppSettings(isMidWordSwitchEnabled: true))
+            fixture.type("z ,s ghbd")
+            expectEqual(fixture.typer.actions, [.delete(9), .type("я бы прив")])
+            await fixture.doubleShift()
+            expectEqual(fixture.typer.actions.suffix(2), [.delete(9), .type("z ,s ghbd")])
         },
     ]
 }

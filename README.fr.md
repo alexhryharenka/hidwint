@@ -40,6 +40,7 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
 | | |
 |---|---|
 | **Mode automatique** | Après une espace, un mot tapé dans la mauvaise disposition est retapé et la disposition est changée. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Mots courts avant** | Une ou deux lettres ne suffisent pas pour décider, le mot suivant si. Quand `yfxfk` est corrigé en `начал`, les mots courts juste avant sont corrigés aussi s'ils n'ont de sens que dans sa langue : `z ,s yfxfk` → `я бы начал`. Un vrai mot du texte précédent (le `z` polonais dans une phrase polonaise) reste. |
 | **Changement en cours de mot** | En option : sans attendre l'espace. Dès que les premières lettres sont à coup sûr dans la mauvaise disposition, elles sont corrigées et la disposition change, et la suite d'un long mot s'écrit correctement : `ghbd` → `прив`, puis `етствую`. Mesuré avec les dictionnaires de ce Mac : aucun faux changement sur des mots courants, vers la 4ᵉ touche. |
 | **Double Maj** | Appuyez deux fois sur Maj pour convertir le dernier mot ou le texte sélectionné. Juste après une correction automatique, le double Maj l'**annule** et retient le mot comme exception. |
 | **Toute langue** | Les langues viennent des méthodes de saisie activées sur votre Mac. Ajoutez *French* dans les Réglages Système et Hidwint connaît le français. Préréglages pour 14 langues, règles et langues personnalisées dans l'onglet *Languages*. |
@@ -127,6 +128,7 @@ docs/                architecture, captures
 - [x] N'importe quelle langue : méthodes de saisie de macOS, préréglages et langues personnalisées
 - [ ] Lettres avec touches mortes (`´` + `a` → `á`)
 - [x] Changement en cours de mot, sans attendre l'espace
+- [x] Corriger les mots courts avant un mot corrigé (`z ,s` → `я бы`)
 - [ ] Corriger aussi avec Retour / Tab, pas seulement avec l'espace
 - [ ] Lettres polonaises avec ⌥ dans Polish Pro
 - [ ] Éditeur de marqueurs dans les réglages

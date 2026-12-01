@@ -40,6 +40,7 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
 | | |
 |---|---|
 | **Automatikmodus** | Nach einem Leerzeichen wird ein im falschen Layout getipptes Wort neu geschrieben und das Layout umgeschaltet. `ghbdtn␣` → `привет␣`, `руддщ␣` → `hello␣`, `u'nf␣` → `гэта␣`. |
+| **Kurze Wörter davor** | Ein, zwei Buchstaben reichen nicht zur Entscheidung — das folgende Wort schon. Wird `yfxfk` zu `начал` korrigiert, werden die kurzen Wörter direkt davor mitkorrigiert, wenn sie nur in seiner Sprache Sinn ergeben: `z ,s yfxfk` → `я бы начал`. Ein echtes Wort des vorherigen Textes (polnisches `z` in einem polnischen Satz) bleibt. |
 | **Wechsel mitten im Wort** | Optional: nicht auf das Leerzeichen warten. Sobald die ersten Buchstaben sicher im falschen Layout sind, werden sie korrigiert und das Layout gewechselt — der Rest eines langen Wortes kommt gleich richtig: `ghbd` → `прив`, dann `етствую`. Gemessen mit den Wörterbüchern dieses Macs: keine Fehlwechsel bei normalen Wörtern, nach etwa 4 Tasten. |
 | **Doppel-Shift** | Zweimal Shift wandelt das letzte Wort oder den markierten Text um. Direkt nach einer automatischen Korrektur **macht** Doppel-Shift sie **rückgängig** und merkt sich das Wort als Ausnahme. |
 | **Jede Sprache** | Die Sprachen kommen aus den aktiven Eingabequellen deines Macs. Füge *German* in den Systemeinstellungen hinzu – und Hidwint kann Deutsch. Vorlagen für 14 Sprachen, eigene Regeln und eigene Sprachen im Tab *Languages*. |
@@ -127,6 +128,7 @@ docs/                Architektur, Bildschirmfotos
 - [x] Beliebige Sprachen: macOS-Eingabequellen, Vorlagen und eigene Sprachen mit eigenen Regeln
 - [ ] Buchstaben über Tottasten (`´` + `a` → `á`)
 - [x] Wechsel mitten im Wort, ohne auf das Leerzeichen zu warten
+- [x] Kurze Wörter vor einem korrigierten Wort mitkorrigieren (`z ,s` → `я бы`)
 - [ ] Korrektur auch bei Return / Tab, nicht nur bei Leerzeichen
 - [ ] Polnische Buchstaben über ⌥ in Polish Pro
 - [ ] Marker-Editor in den Einstellungen

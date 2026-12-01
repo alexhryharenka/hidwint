@@ -38,18 +38,26 @@ final class AutoSwitchFixture {
             ExceptionListGuard(), ExcludedAppGuard(), SecureInputGuard(secureInput: secureInput),
         ])
         useCase = AutoSwitchUseCase(
-            buffer: buffer, layouts: provider, detector: detector, policy: policy, context: context,
+            buffer: buffer, layouts: provider, detector: detector, policy: policy,
+            lookBack: ShortWordLookBack(profiles: profiles, spellChecker: spellChecker), context: context,
             typer: typer, switcher: switcher, settings: self.settings, logger: SilentLogger())
     }
 
     /// Simulates typing `keys` (US key positions; uppercase = Shift) in the current layout, then a space.
     func typeWordAndSpace(_ keys: String) {
         buffer.reset()
+        typeRun(keys + " ")
+    }
+
+    /// Types several words separated by spaces into the buffer, without correcting them.
+    func typeRun(_ keys: String) {
         for key in keys {
-            guard let stroke = TestLayouts.abc.keyStroke(for: key) else { continue }
-            buffer.handle(.character(stroke, characters: String(key)))
+            if key == " " {
+                buffer.handle(.character(KeyStroke(keyCode: TestLayouts.spaceKeyCode), characters: " "))
+            } else if let stroke = TestLayouts.abc.keyStroke(for: key) {
+                buffer.handle(.character(stroke, characters: String(key)))
+            }
         }
-        buffer.handle(.character(KeyStroke(keyCode: TestLayouts.spaceKeyCode), characters: " "))
     }
 
     @discardableResult

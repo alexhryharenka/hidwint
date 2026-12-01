@@ -4,6 +4,11 @@
 public final class AutoSwitchUseCase {
     private struct Correction {
         let word: TypedWord
+        /// Short words before it that were fixed together with it, as originally typed.
+        let previous: [TypedWord]
+        /// The word as typed, for the exception list.
+        let typedWord: String
+        /// Everything retyped (previous words with their spaces + the word), before and after.
         let typedText: String
         let convertedText: String
     }
@@ -12,6 +17,7 @@ public final class AutoSwitchUseCase {
     private let layouts: KeyboardLayoutProviding
     private let detector: LanguageDetector
     private let policy: AutoCorrectionPolicy
+    private let lookBack: ShortWordLookBack
     private let context: ContextTracker
     private let typer: KeystrokeTyping
     private let switcher: InputSourceSwitching
@@ -24,13 +30,14 @@ public final class AutoSwitchUseCase {
 
     public init(
         buffer: WordBuffer, layouts: KeyboardLayoutProviding, detector: LanguageDetector,
-        policy: AutoCorrectionPolicy, context: ContextTracker, typer: KeystrokeTyping,
+        policy: AutoCorrectionPolicy, lookBack: ShortWordLookBack, context: ContextTracker, typer: KeystrokeTyping,
         switcher: InputSourceSwitching, settings: SettingsRepository, logger: Logging
     ) {
         self.buffer = buffer
         self.layouts = layouts
         self.detector = detector
         self.policy = policy
+        self.lookBack = lookBack
         self.context = context
         self.typer = typer
         self.switcher = switcher
@@ -67,14 +74,27 @@ public final class AutoSwitchUseCase {
             return false
         }
 
-        replace(typed + word.trailing, with: target.text + word.trailing)
+        let run = RunRewrite(
+            buffer: buffer, source: source, target: target,
+            count: lookBackCount(source: source, target: target, settings: currentSettings, app: app))
+        replace(run.typedText + typed + word.trailing, with: run.convertedText + target.text + word.trailing)
         switcher.select(target.layout.id)
+        run.apply(to: buffer)
         buffer.replaceLastWord(
             with: TypedWord(strokes: word.strokes, trailing: word.trailing, layoutID: target.layout.id))
         context.record(target.language, in: app)
-        lastCorrection = Correction(word: word, typedText: typed, convertedText: target.text)
-        logger.debug("Auto-switched \(source.id) → \(target.layout.id) (\(typed.count) letters)")
+        lastCorrection = Correction(
+            word: word, previous: run.original, typedWord: typed, typedText: run.typedText + typed,
+            convertedText: run.convertedText + target.text)
+        logger.debug("Auto-switched \(source.id) → \(target.layout.id) (\(typed.count) letters, \(run.count) before)")
         return true
+    }
+
+    private func lookBackCount(source: KeyboardLayout, target: Candidate, settings: AppSettings, app: String) -> Int {
+        guard settings.isLookBackEnabled else { return 0 }
+        return lookBack.countToFix(
+            buffer.recentWords, source: source, target: target, recentLanguage: context.dominantLanguage(in: app),
+            layouts: layouts.availableLayouts, exceptions: settings.autoSwitchExceptions)
     }
 
     /// Double Shift right after a correction: restore the original word (keeping the space),
@@ -88,8 +108,12 @@ public final class AutoSwitchUseCase {
         replace(correction.convertedText + trailing, with: correction.typedText + trailing)
         switcher.select(correction.word.layoutID)
         buffer.replaceLastWord(with: correction.word)
+        if !correction.previous.isEmpty {
+            buffer.replaceRecentWords(
+                with: Array(buffer.recentWords.dropLast(correction.previous.count)) + correction.previous)
+        }
 
-        let exception = correction.typedText.lowercased()
+        let exception = correction.typedWord.lowercased()
         settings.update { settings in
             if !settings.autoSwitchExceptions.contains(exception) { settings.autoSwitchExceptions.append(exception) }
         }

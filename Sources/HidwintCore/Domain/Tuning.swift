@@ -72,4 +72,11 @@ public enum Tuning {
     public static let midWordMaxSourceScore = -1.0
     /// Two plausible targets closer than this (Russian vs. Ukrainian) — wait for the Space.
     public static let midWordAmbiguityMargin = 0.5
+
+    // MARK: Look-back (short words before a corrected word)
+
+    /// How many words before a corrected word may be fixed too (`z ,s` before `начал`).
+    public static let lookBackMaxWords = 3
+    /// Only words this short are judged by the word after them.
+    public static let lookBackMaxLetters = 3
 }

@@ -9,6 +9,9 @@ public final class WordBuffer {
     private let maxTrailing: Int
 
     public private(set) var lastWord: TypedWord?
+    /// Words typed right before `lastWord`, oldest first, each followed by exactly one space,
+    /// with nothing else in between (no caret movement, click or Backspace across words).
+    public private(set) var recentWords: [TypedWord] = []
 
     public init(
         layouts: KeyboardLayoutProviding,
@@ -35,11 +38,17 @@ public final class WordBuffer {
 
     public func reset() {
         lastWord = nil
+        recentWords = []
     }
 
     /// Called after a conversion so a second double-Shift converts the word back.
     public func replaceLastWord(with word: TypedWord) {
         lastWord = word
+    }
+
+    /// Called after the words before the last one were retyped as well.
+    public func replaceRecentWords(with words: [TypedWord]) {
+        recentWords = words
     }
 
     private func handleCharacter(_ stroke: KeyStroke, characters: String) {
@@ -56,11 +65,21 @@ public final class WordBuffer {
 
     private func appendWordKey(_ stroke: KeyStroke, layoutID: LayoutID) {
         guard var word = lastWord, word.trailing.isEmpty, word.layoutID == layoutID else {
-            lastWord = TypedWord(strokes: [stroke], layoutID: layoutID)
+            startWord(with: stroke, layoutID: layoutID)
             return
         }
         word.strokes.append(stroke)
         lastWord = word.strokes.count <= maxWordLength ? word : nil
+    }
+
+    /// A new word: the previous one joins the run if exactly one space separates them.
+    private func startWord(with stroke: KeyStroke, layoutID: LayoutID) {
+        if let previous = lastWord, previous.trailing == " " {
+            recentWords = Array((recentWords + [previous]).suffix(Tuning.lookBackMaxWords))
+        } else {
+            recentWords = []
+        }
+        lastWord = TypedWord(strokes: [stroke], layoutID: layoutID)
     }
 
     private func appendTrailingSpace() {
@@ -77,5 +96,6 @@ public final class WordBuffer {
             word.strokes.removeLast()
         }
         lastWord = word.strokes.isEmpty ? nil : word
+        if lastWord == nil { recentWords = [] }
     }
 }
