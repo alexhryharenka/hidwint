@@ -14,6 +14,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 - An English word typed on the Belarusian layout right after Belarusian text (`ьуьўкн` → `memory`) is fixed
   again: the surrounding language no longer protects a word it can't vouch for against another script.
+- English words with `to`, `fo`, `jo` typed on the Belarusian layout (`today`, `stop`, `history`, `four`, `join`)
+  are fixed: Belarusian letter combinations like `еў` no longer outweigh a dictionary word of the other script
+  (not fixed before: 40 of 660 common English words, now 3).
+- `усё` typed on the Belarusian layout stays: a dictionary word with a stray symbol (`ус\`) is not a word.
 
 ## [0.2.0] – 2026-12-01
 

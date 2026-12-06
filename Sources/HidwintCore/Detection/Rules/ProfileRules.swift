@@ -1,17 +1,29 @@
 /// Language markers (letters, sequences, whole words) add evidence, capped at `Tuning.maxMarkerScore`.
+///
+/// Letter and sequence markers of a word nothing else vouches for don't count against a dictionary word of the
+/// other script: `today` typed on the Belarusian layout is `еўвфн`, and `еў` must not keep it there.
 @MainActor
 public final class MarkerRule: LanguageScoringRule {
     private let profiles: LanguageProfilesProviding
+    private let vouching: WordVouching?
 
-    public init(profiles: LanguageProfilesProviding) {
+    public init(profiles: LanguageProfilesProviding, spellChecker: SpellChecking? = nil) {
         self.profiles = profiles
+        self.vouching = spellChecker.map { WordVouching(spellChecker: $0, profiles: profiles) }
     }
 
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
         guard let markers = profiles.profile(for: candidate.language)?.markers else { return 0 }
         let word = candidate.normalized
-        let total = markers.filter { $0.matches(word) }.reduce(0) { $0 + $1.weight.value }
-        return min(total, Tuning.maxMarkerScore)
+        let matched = markers.filter { $0.matches(word) }
+        let counted = isOutweighed(candidate, context: context) ? matched.filter { $0.kind == .word } : matched
+        return min(counted.reduce(0) { $0 + $1.weight.value }, Tuning.maxMarkerScore)
+    }
+
+    private func isOutweighed(_ candidate: Candidate, context: DetectionContext) -> Bool {
+        guard let vouching, vouching.isUnvouched(candidate) else { return false }
+        return vouching.hasConfirmedRival(
+            of: candidate, among: context.candidates, minLetters: Tuning.confirmedRivalMinLetters)
     }
 }
 
@@ -70,34 +82,26 @@ public final class UnknownWordRule: LanguageScoringRule {
 /// Prefers the language of the surrounding text.
 ///
 /// The context tells close languages apart (Belarusian `такіх`, not Russian `таких`), but it can't vouch for a
-/// word its language knows nothing about (no dictionary, not a marker, not a common word). Then languages of the
-/// other script get the same bonus, so after Belarusian text `ьуьўкн` still becomes the English `memory`.
+/// word its language knows nothing about (see `WordVouching`). Then languages of the other script get the same
+/// bonus, so after Belarusian text `ьуьўкн` still becomes the English `memory`.
 @MainActor
 public final class ContextRule: LanguageScoringRule {
-    private let spellChecker: SpellChecking?
-    private let profiles: LanguageProfilesProviding?
+    private let vouching: WordVouching?
 
     public init(spellChecker: SpellChecking? = nil, profiles: LanguageProfilesProviding? = nil) {
-        self.spellChecker = spellChecker
-        self.profiles = profiles
+        if let spellChecker, let profiles {
+            vouching = WordVouching(spellChecker: spellChecker, profiles: profiles)
+        } else {
+            vouching = nil
+        }
     }
 
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
         if candidate.language == context.recentLanguage { return Tuning.contextScore }
         guard let recent = context.recentCandidate, recent.layout.script != candidate.layout.script,
-            isUnvouched(recent)
+            vouching?.isUnvouched(recent) == true
         else { return 0 }
         return Tuning.contextScore
-    }
-
-    private func isUnvouched(_ candidate: Candidate) -> Bool {
-        guard let spellChecker, let profiles,
-            spellChecker.isValidWord(candidate.normalized, in: candidate.language) == nil,
-            let profile = profiles.profile(for: candidate.language)
-        else { return false }
-        let word = candidate.normalized
-        let isMarker = profile.markers.contains { $0.kind == .word && $0.matches(word) }
-        return !isMarker && !profile.commonWords.contains(word)
     }
 }
 

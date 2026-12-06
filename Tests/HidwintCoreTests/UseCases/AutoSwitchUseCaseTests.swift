@@ -116,6 +116,16 @@ enum AutoSwitchUseCaseTests: TestSuite {
             expect(!fixture.autoSwitch("yt"))
             expect(!fixture.autoSwitch("rybuf"), "кніга stays, not the Russian книга")
         },
+        TestCase("today typed on the Belarusian layout is fixed although еў looks Belarusian") {
+            let fixture = AutoSwitchFixture(current: TestLayouts.belarusianID)
+            expect(fixture.autoSwitch("today"))
+            expectEqual(fixture.typer.actions.last, .type("today "))
+        },
+        TestCase("a dictionary word with a stray symbol is not a word") {
+            let rule = SpellCheckRule(spellChecker: FakeSpellChecker())
+            let candidate = Candidate(language: .russian, layout: TestLayouts.russian, text: "ус\\")
+            expectEqual(rule.score(candidate, context: DetectionContext()), Tuning.invalidWordScore)
+        },
     ]
 }
 

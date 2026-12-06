@@ -154,7 +154,7 @@ final class AppContainer {
     ) -> LanguageDetector {
         LanguageDetector(rules: [
             SpellCheckRule(spellChecker: spellChecker),
-            MarkerRule(profiles: profiles),
+            MarkerRule(profiles: profiles, spellChecker: spellChecker),
             ForbiddenLetterRule(profiles: profiles),
             NoVowelRule(profiles: profiles),
             UnknownWordRule(spellChecker: spellChecker, profiles: profiles),

@@ -39,6 +39,8 @@ public enum Tuning {
     public static let noVowelMinLetters = 2
     public static let commonWordScore = 0.8
     public static let contextScore = 0.3
+    /// A dictionary word this long in the other script outweighs letter and sequence markers (`today` vs `еўвфн`).
+    public static let confirmedRivalMinLetters = 4
     /// The word is a known marker word of another language with the same script.
     public static let foreignWordScore = -0.5
 

@@ -78,9 +78,13 @@ final class InMemorySettingsRepository: SettingsRepository {
 @MainActor
 final class FakeSpellChecker: SpellChecking, PrefixChecking {
     var words: [Language: Set<String>] = [
-        .english: ["hello", "dog", "it", "the", "jest", "world", "in", "on", "to", "so", "no", "a", "yes"],
+        .english: ["hello", "dog", "it", "the", "jest", "world", "in", "on", "to", "so", "no", "a", "yes", "today"],
         // macOS's Russian dictionary really accepts гэта.
-        .russian: ["привет", "кот", "не", "на", "по", "мир", "дом", "хата", "ещё", "гэта", "шт", "ф", "книга"],
+        .russian: [
+            "привет", "кот", "не", "на", "по", "мир", "дом", "хата", "ещё", "гэта", "шт", "ф", "книга",
+            // macOS accepts a word with a stray symbol after it.
+            "ус\\",
+        ],
         .polish: ["jest", "nie", "dzień", "tak", "dzięki", "się"],
     ]
 
