@@ -1,0 +1,17 @@
+name: Lint
+
+# Runs on Linux, so it doesn't wait for a macOS runner: checks formatting of all Swift sources and tests.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  swift-format:
+    runs-on: ubuntu-latest
+    container: swift:6.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift format lint
+        run: swift format lint --strict --recursive Sources Tests
