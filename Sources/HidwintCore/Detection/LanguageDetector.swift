@@ -17,7 +17,7 @@ public final class LanguageDetector {
         context: DetectionContext
     ) -> [ScoredCandidate] {
         let candidates = candidates(strokes, typedIn: source, among: layouts)
-        let context = context.with(languages: Set(candidates.map(\.language)))
+        let context = context.with(candidates: candidates)
         return
             candidates
             .map { ScoredCandidate(candidate: $0, score: score($0, context: context)) }

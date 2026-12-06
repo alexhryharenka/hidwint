@@ -31,7 +31,7 @@ final class AutoSwitchFixture {
             UnknownWordRule(spellChecker: spellChecker, profiles: profiles),
             ForeignWordRule(profiles: profiles),
             CommonWordRule(profiles: profiles),
-            ContextRule(),
+            ContextRule(spellChecker: spellChecker, profiles: profiles),
         ])
         let policy = AutoCorrectionPolicy(guards: [
             MinLengthGuard(), AbbreviationGuard(), MixedCaseGuard(), DigitsGuard(), URLGuard(),

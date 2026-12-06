@@ -160,7 +160,7 @@ final class AppContainer {
             UnknownWordRule(spellChecker: spellChecker, profiles: profiles),
             ForeignWordRule(profiles: profiles),
             CommonWordRule(profiles: profiles),
-            ContextRule(),
+            ContextRule(spellChecker: spellChecker, profiles: profiles),
         ])
     }
 

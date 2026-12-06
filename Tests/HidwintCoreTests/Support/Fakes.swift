@@ -80,7 +80,7 @@ final class FakeSpellChecker: SpellChecking, PrefixChecking {
     var words: [Language: Set<String>] = [
         .english: ["hello", "dog", "it", "the", "jest", "world", "in", "on", "to", "so", "no", "a", "yes"],
         // macOS's Russian dictionary really accepts гэта.
-        .russian: ["привет", "кот", "не", "на", "по", "мир", "дом", "хата", "ещё", "гэта", "шт", "ф"],
+        .russian: ["привет", "кот", "не", "на", "по", "мир", "дом", "хата", "ещё", "гэта", "шт", "ф", "книга"],
         .polish: ["jest", "nie", "dzień", "tak", "dzięki", "się"],
     ]
 

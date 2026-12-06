@@ -68,12 +68,36 @@ public final class UnknownWordRule: LanguageScoringRule {
 }
 
 /// Prefers the language of the surrounding text.
+///
+/// The context tells close languages apart (Belarusian `такіх`, not Russian `таких`), but it can't vouch for a
+/// word its language knows nothing about (no dictionary, not a marker, not a common word). Then languages of the
+/// other script get the same bonus, so after Belarusian text `ьуьўкн` still becomes the English `memory`.
 @MainActor
 public final class ContextRule: LanguageScoringRule {
-    public init() {}
+    private let spellChecker: SpellChecking?
+    private let profiles: LanguageProfilesProviding?
+
+    public init(spellChecker: SpellChecking? = nil, profiles: LanguageProfilesProviding? = nil) {
+        self.spellChecker = spellChecker
+        self.profiles = profiles
+    }
 
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {
-        candidate.language == context.recentLanguage ? Tuning.contextScore : 0
+        if candidate.language == context.recentLanguage { return Tuning.contextScore }
+        guard let recent = context.recentCandidate, recent.layout.script != candidate.layout.script,
+            isUnvouched(recent)
+        else { return 0 }
+        return Tuning.contextScore
+    }
+
+    private func isUnvouched(_ candidate: Candidate) -> Bool {
+        guard let spellChecker, let profiles,
+            spellChecker.isValidWord(candidate.normalized, in: candidate.language) == nil,
+            let profile = profiles.profile(for: candidate.language)
+        else { return false }
+        let word = candidate.normalized
+        let isMarker = profile.markers.contains { $0.kind == .word && $0.matches(word) }
+        return !isMarker && !profile.commonWords.contains(word)
     }
 }
 

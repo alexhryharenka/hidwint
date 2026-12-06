@@ -30,13 +30,18 @@ public struct DetectionContext: Sendable {
     public let recentLanguage: Language?
     /// Languages competing for this word (one per installed layout).
     public let languages: Set<Language>
+    /// This word rendered in the recent language's layout, when that language competes.
+    public let recentCandidate: Candidate?
 
-    public init(recentLanguage: Language? = nil, languages: Set<Language> = []) {
+    public init(recentLanguage: Language? = nil, languages: Set<Language> = [], recentCandidate: Candidate? = nil) {
         self.recentLanguage = recentLanguage
         self.languages = languages
+        self.recentCandidate = recentCandidate
     }
 
-    func with(languages: Set<Language>) -> DetectionContext {
-        DetectionContext(recentLanguage: recentLanguage, languages: languages)
+    func with(candidates: [Candidate]) -> DetectionContext {
+        DetectionContext(
+            recentLanguage: recentLanguage, languages: Set(candidates.map(\.language)),
+            recentCandidate: candidates.first { $0.language == recentLanguage })
     }
 }

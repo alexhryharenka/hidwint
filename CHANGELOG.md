@@ -11,6 +11,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **Statistics** in Settings: the share of fixes in each direction (`EN → RU 50%`, `EN → BY 20%`…).
   Undone fixes don't count; only counters are stored, never typed text.
 
+### Fixed
+- An English word typed on the Belarusian layout right after Belarusian text (`ьуьўкн` → `memory`) is fixed
+  again: the surrounding language no longer protects a word it can't vouch for against another script.
+
 ## [0.2.0] – 2026-12-01
 
 First public release.

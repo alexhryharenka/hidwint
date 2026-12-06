@@ -103,6 +103,19 @@ enum AutoSwitchUseCaseTests: TestSuite {
             fixture.useCase.forgetLastCorrection()
             expect(!fixture.useCase.undoLastCorrection())
         },
+        TestCase("after Belarusian text an English word typed on the Belarusian layout is still fixed") {
+            let fixture = AutoSwitchFixture(current: TestLayouts.belarusianID)
+            for _ in 0..<3 { fixture.context.record(.belarusian, in: "com.apple.TextEdit") }
+            expect(fixture.autoSwitch("hello"))
+            expectEqual(fixture.typer.actions.last, .type("hello "))
+        },
+        TestCase("after Belarusian text a Belarusian word stays") {
+            let fixture = AutoSwitchFixture(current: TestLayouts.belarusianID)
+            for _ in 0..<3 { fixture.context.record(.belarusian, in: "com.apple.TextEdit") }
+            expect(!fixture.autoSwitch("u'nf"))
+            expect(!fixture.autoSwitch("yt"))
+            expect(!fixture.autoSwitch("rybuf"), "кніга stays, not the Russian книга")
+        },
     ]
 }
 
