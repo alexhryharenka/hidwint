@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-06
+
 ### Added
 - **Polish letters typed with ⌥** (`ą ę ł ś ż…` in Polish Pro) are part of the word: `dzięki` typed on the
   Russian layout is fixed, and double Shift converts such words back.
@@ -47,5 +49,6 @@ Initial version, not published.
 - Double Shift converts the last word or the selected text to the other layout and switches the layout.
 - Default layout per app, menu-bar icon, settings window, Accessibility onboarding.
 
-[Unreleased]: https://github.com/alexhryharenka/hidwint/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/alexhryharenka/hidwint/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/alexhryharenka/hidwint/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alexhryharenka/hidwint/releases/tag/v0.2.0
