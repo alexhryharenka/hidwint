@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Polish letters typed with ⌥** (`ą ę ł ś ż…` in Polish Pro) are part of the word: `dzięki` typed on the
+  Russian layout is fixed, and double Shift converts such words back.
+
 ## [0.2.0] – 2026-12-01
 
 First public release.

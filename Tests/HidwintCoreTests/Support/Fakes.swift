@@ -81,7 +81,7 @@ final class FakeSpellChecker: SpellChecking, PrefixChecking {
         .english: ["hello", "dog", "it", "the", "jest", "world", "in", "on", "to", "so", "no", "a", "yes"],
         // macOS's Russian dictionary really accepts гэта.
         .russian: ["привет", "кот", "не", "на", "по", "мир", "дом", "хата", "ещё", "гэта", "шт", "ф"],
-        .polish: ["jest", "nie", "dzień", "tak"],
+        .polish: ["jest", "nie", "dzień", "tak", "dzięki", "się"],
     ]
 
     func isValidWord(_ word: String, in language: Language) -> Bool? {

@@ -2,6 +2,7 @@ import Foundation
 
 let suites: [any TestSuite.Type] = [
     LayoutConverterTests.self,
+    OptionLayerTests.self,
     SourceLayoutDetectorTests.self,
     ScriptPreferenceTargetChooserTests.self,
     FallbackSelectionReaderTests.self,

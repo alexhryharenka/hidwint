@@ -9,19 +9,30 @@ enum TestLayouts {
     static let belarusianID: LayoutID = "test.Byelorussian"
     static let germanID: LayoutID = "test.German"
 
-    static let abc = make(abcID, "ABC", row: usRow)
-    static let polish = make(polishID, "Polish", row: usRow)
-    static let russian = make(russianID, "Russian", row: "йцукенгшщзхъфывапролджэячсмитьбю.ё")
-    static let belarusian = make(belarusianID, "Belarusian", row: "йцукенгшўзх'фывапролджэячсмітьбю.ё")
+    static let abc = make(abcID, "ABC", row: usRow, option: ["a": "å", "s": "ß", "l": "¬"])
+    static let polish = make(
+        polishID, "Polish", row: usRow,
+        option: ["a": "ą", "c": "ć", "e": "ę", "l": "ł", "n": "ń", "o": "ó", "s": "ś", "x": "ź", "z": "ż"])
+    /// ⌥ as in the real Russian – PC: symbols and Latin letters, `ў` on ⌥e.
+    static let russian = make(
+        russianID, "Russian", row: "йцукенгшщзхъфывапролджэячсмитьбю.ё",
+        option: ["a": "d", "c": "c", "e": "ў", "l": "l", "n": "ƒ", "s": "z", "x": "x"])
+    static let belarusian = make(
+        belarusianID, "Belarusian", row: "йцукенгшўзх'фывапролджэячсмітьбю.ё", option: ["a": "ƒ", "e": "ќ", "c": "≠"])
 
     static let all = [abc, polish, russian, belarusian]
 
     /// German QWERTZ letters (y and z swapped); macOS reports its language as `de`.
     static let german = make(germanID, "German", row: "qwertzuiopü+asdfghjklöäyxcvbnm,.-^", languages: ["de"])
 
-    /// Strokes that type `text` on the US key positions (lowercase only).
+    /// Strokes that type `text` on the US key positions (lowercase only); Polish letters mean ⌥ + key.
     static func strokes(_ text: String) -> [KeyStroke] {
-        text.compactMap { abc.keyStroke(for: $0) }
+        text.compactMap(stroke(for:))
+    }
+
+    /// The US key for `key`; a Polish letter (`ę`) is that key with ⌥ (⌥e).
+    static func stroke(for key: Character) -> KeyStroke? {
+        abc.keyStroke(for: key).flatMap { $0.isOption ? nil : $0 } ?? polish.keyStroke(for: key)
     }
 
     // MARK: - Building
@@ -38,14 +49,22 @@ enum TestLayouts {
     ]
     static let spaceKeyCode: UInt16 = 49
 
-    private static func make(_ id: LayoutID, _ name: String, row: String, languages: [Language] = [])
-        -> KeyboardLayout
-    {
+    private static func make(
+        _ id: LayoutID, _ name: String, row: String, languages: [Language] = [], option: [Character: Character] = [:]
+    ) -> KeyboardLayout {
         var map: [KeyStroke: Character] = [KeyStroke(keyCode: spaceKeyCode): " "]
         for (keyCode, character) in zip(usKeyCodes, row) {
             map[KeyStroke(keyCode: keyCode)] = character
             if character.isLetter, let upper = character.uppercased().first {
                 map[KeyStroke(keyCode: keyCode, isShifted: true)] = upper
+            }
+        }
+        let keyCodes = Dictionary(uniqueKeysWithValues: zip(usRow, usKeyCodes))
+        for (key, character) in option {
+            guard let keyCode = keyCodes[key] else { continue }
+            map[KeyStroke(keyCode: keyCode, isOption: true)] = character
+            if character.isLetter, character.isLowercase, let upper = character.uppercased().first {
+                map[KeyStroke(keyCode: keyCode, isShifted: true, isOption: true)] = upper
             }
         }
         for (digit, keyCode) in digitKeyCodes {

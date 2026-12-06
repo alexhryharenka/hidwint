@@ -50,12 +50,14 @@ final class AutoSwitchFixture {
     }
 
     /// Types several words separated by spaces into the buffer, without correcting them.
+    /// A Polish letter (`ę`) is typed as ⌥ + its key.
     func typeRun(_ keys: String) {
         for key in keys {
             if key == " " {
                 buffer.handle(.character(KeyStroke(keyCode: TestLayouts.spaceKeyCode), characters: " "))
-            } else if let stroke = TestLayouts.abc.keyStroke(for: key) {
-                buffer.handle(.character(stroke, characters: String(key)))
+            } else if let stroke = TestLayouts.stroke(for: key) {
+                let printed = provider.layout(withID: provider.currentLayoutID ?? "")?.character(for: stroke)
+                buffer.handle(.character(stroke, characters: printed.map(String.init) ?? String(key)))
             }
         }
     }

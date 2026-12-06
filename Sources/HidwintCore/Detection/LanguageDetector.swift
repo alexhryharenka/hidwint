@@ -24,15 +24,19 @@ public final class LanguageDetector {
             .sorted { $0.score > $1.score }
     }
 
+    /// A layout with no character for one of the ⌥ keys can't be the answer: it would drop a letter.
     public func candidates(_ strokes: [KeyStroke], typedIn source: KeyboardLayout, among layouts: [KeyboardLayout])
         -> [Candidate]
     {
-        resolver.layoutsByLanguage(layouts).map { language, layout in
-            Candidate(
-                language: language, layout: layout,
-                text: converter.render(strokes, in: layout, fallback: source))
-        }
-        .sorted { $0.language < $1.language }
+        let optionStrokes = strokes.filter(\.isOption)
+        return resolver.layoutsByLanguage(layouts)
+            .filter { _, layout in optionStrokes.allSatisfy { layout.character(for: $0) != nil } }
+            .map { language, layout in
+                Candidate(
+                    language: language, layout: layout,
+                    text: converter.render(strokes, in: layout, fallback: source))
+            }
+            .sorted { $0.language < $1.language }
     }
 
     public func score(_ candidate: Candidate, context: DetectionContext) -> Double {

@@ -146,9 +146,9 @@ docs/                Architektur, Bildschirmfotos
 - [x] Wechsel mitten im Wort, ohne auf das Leerzeichen zu warten
 - [x] Kurze Wörter vor einem korrigierten Wort mitkorrigieren (`z ,s` → `я бы`)
 - [x] Marker-Editor in den Einstellungen
+- [x] Polnische Buchstaben über ⌥ in Polish Pro
 - [ ] Buchstaben über Tottasten (`´` + `a` → `á`)
 - [ ] Korrektur auch bei Return / Tab, nicht nur bei Leerzeichen
-- [ ] Polnische Buchstaben über ⌥ in Polish Pro
 - [ ] Phrasen-Marker („як справы“, „dzień dobry“)
 - [ ] `Package.swift` für SwiftPM
 

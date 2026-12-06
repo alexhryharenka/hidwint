@@ -20,7 +20,8 @@ public struct KeyboardLayout: Sendable, Identifiable {
         self.languages = languages
         self.charactersByStroke = charactersByStroke
         self.strokesByCharacter = Self.reverseMap(of: charactersByStroke)
-        self.script = Script.dominant(in: charactersByStroke.values)
+        // The ⌥ layer is full of symbols and foreign letters (Russian ⌥ prints `d c l z`): plain keys decide.
+        self.script = Script.dominant(in: charactersByStroke.filter { !$0.key.isOption }.values)
     }
 
     /// The same layout assigned to other languages (a user's choice, e.g. RussianWin used for a custom language).
@@ -36,20 +37,28 @@ public struct KeyboardLayout: Sendable, Identifiable {
         strokesByCharacter[character]
     }
 
+    /// Whether any key, ⌥ included, types `character`.
     public func contains(_ character: Character) -> Bool {
         strokesByCharacter[character] != nil
     }
 
-    /// Prefers the simplest stroke for each character: unshifted first, then the lowest key code.
+    /// Whether a key without ⌥ types `character`.
+    public func containsWithoutOption(_ character: Character) -> Bool {
+        strokesByCharacter[character].map { !$0.isOption } ?? false
+    }
+
+    /// Prefers the simplest stroke for each character: plain, Shift, ⌥, ⌥Shift, then the lowest key code.
     private static func reverseMap(of map: [KeyStroke: Character]) -> [Character: KeyStroke] {
-        let ordered = map.keys.sorted {
-            ($0.isShifted ? 1 : 0, $0.keyCode) < ($1.isShifted ? 1 : 0, $1.keyCode)
-        }
+        let ordered = map.keys.sorted { (complexity($0), $0.keyCode) < (complexity($1), $1.keyCode) }
         var reverse: [Character: KeyStroke] = [:]
         for stroke in ordered {
             guard let character = map[stroke], reverse[character] == nil else { continue }
             reverse[character] = stroke
         }
         return reverse
+    }
+
+    private static func complexity(_ stroke: KeyStroke) -> Int {
+        (stroke.isOption ? 2 : 0) + (stroke.isShifted ? 1 : 0)
     }
 }

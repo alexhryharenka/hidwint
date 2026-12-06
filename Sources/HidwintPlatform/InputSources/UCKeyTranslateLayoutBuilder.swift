@@ -17,9 +17,10 @@ struct UCKeyTranslateLayoutBuilder {
         let map = bytes.withMemoryRebound(to: UCKeyboardLayout.self, capacity: 1) { layout in
             var map: [KeyStroke: Character] = [:]
             for keyCode in Self.keyCodes {
-                for isShifted in [false, true] {
-                    if let character = translate(keyCode, isShifted: isShifted, in: layout) {
-                        map[KeyStroke(keyCode: keyCode, isShifted: isShifted)] = character
+                for isOption in [false, true] {
+                    for isShifted in [false, true] {
+                        let stroke = KeyStroke(keyCode: keyCode, isShifted: isShifted, isOption: isOption)
+                        if let character = translate(stroke, in: layout) { map[stroke] = character }
                     }
                 }
             }
@@ -28,15 +29,15 @@ struct UCKeyTranslateLayoutBuilder {
         return map.isEmpty ? nil : KeyboardLayout(id: id, name: name, charactersByStroke: map)
     }
 
-    private func translate(_ keyCode: UInt16, isShifted: Bool, in layout: UnsafePointer<UCKeyboardLayout>) -> Character?
-    {
+    private func translate(_ stroke: KeyStroke, in layout: UnsafePointer<UCKeyboardLayout>) -> Character? {
         var deadKeyState: UInt32 = 0
         var length = 0
         var buffer = [UniChar](repeating: 0, count: 4)
-        let modifiers = isShifted ? UInt32(shiftKey >> 8) & 0xFF : 0
+        var modifiers = stroke.isShifted ? shiftKey : 0
+        if stroke.isOption { modifiers |= optionKey }
 
         let status = UCKeyTranslate(
-            layout, keyCode, UInt16(kUCKeyActionDown), modifiers, UInt32(LMGetKbdType()),
+            layout, stroke.keyCode, UInt16(kUCKeyActionDown), UInt32(modifiers >> 8) & 0xFF, UInt32(LMGetKbdType()),
             OptionBits(kUCKeyTranslateNoDeadKeysMask), &deadKeyState, buffer.count, &length, &buffer)
         guard status == noErr, length > 0 else { return nil }
 

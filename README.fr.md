@@ -146,9 +146,9 @@ docs/                architecture, captures
 - [x] Changement en cours de mot, sans attendre l'espace
 - [x] Corriger les mots courts avant un mot corrigé (`z ,s` → `я бы`)
 - [x] Éditeur de marqueurs dans les réglages
+- [x] Lettres polonaises avec ⌥ dans Polish Pro
 - [ ] Lettres avec touches mortes (`´` + `a` → `á`)
 - [ ] Corriger aussi avec Retour / Tab, pas seulement avec l'espace
-- [ ] Lettres polonaises avec ⌥ dans Polish Pro
 - [ ] Marqueurs de phrases (« як справы », « dzień dobry »)
 - [ ] `Package.swift` pour SwiftPM
 
