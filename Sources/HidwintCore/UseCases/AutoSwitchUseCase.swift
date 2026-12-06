@@ -11,6 +11,7 @@ public final class AutoSwitchUseCase {
         /// Everything retyped (previous words with their spaces + the word), before and after.
         let typedText: String
         let convertedText: String
+        let target: LayoutID
     }
 
     private let buffer: WordBuffer
@@ -23,6 +24,7 @@ public final class AutoSwitchUseCase {
     private let switcher: InputSourceSwitching
     private let settings: SettingsRepository
     private let logger: Logging
+    private let recorder: CorrectionRecorder?
     private let converter = LayoutConverter()
     private let resolver = LanguageLayoutResolver()
 
@@ -31,7 +33,8 @@ public final class AutoSwitchUseCase {
     public init(
         buffer: WordBuffer, layouts: KeyboardLayoutProviding, detector: LanguageDetector,
         policy: AutoCorrectionPolicy, lookBack: ShortWordLookBack, context: ContextTracker, typer: KeystrokeTyping,
-        switcher: InputSourceSwitching, settings: SettingsRepository, logger: Logging
+        switcher: InputSourceSwitching, settings: SettingsRepository, logger: Logging,
+        recorder: CorrectionRecorder? = nil
     ) {
         self.buffer = buffer
         self.layouts = layouts
@@ -43,6 +46,7 @@ public final class AutoSwitchUseCase {
         self.switcher = switcher
         self.settings = settings
         self.logger = logger
+        self.recorder = recorder
     }
 
     public var canUndo: Bool { lastCorrection != nil }
@@ -85,7 +89,8 @@ public final class AutoSwitchUseCase {
         context.record(target.language, in: app)
         lastCorrection = Correction(
             word: word, previous: run.original, typedWord: typed, typedText: run.typedText + typed,
-            convertedText: run.convertedText + target.text)
+            convertedText: run.convertedText + target.text, target: target.layout.id)
+        recorder?.record(from: source, to: target.layout)
         logger.debug("Auto-switched \(source.id) → \(target.layout.id) (\(typed.count) letters, \(run.count) before)")
         return true
     }
@@ -108,6 +113,11 @@ public final class AutoSwitchUseCase {
         replace(correction.convertedText + trailing, with: correction.typedText + trailing)
         switcher.select(correction.word.layoutID)
         buffer.replaceLastWord(with: correction.word)
+        if let source = layouts.layout(withID: correction.word.layoutID),
+            let target = layouts.layout(withID: correction.target)
+        {
+            recorder?.revert(from: source, to: target)
+        }
         if !correction.previous.isEmpty {
             buffer.replaceRecentWords(
                 with: Array(buffer.recentWords.dropLast(correction.previous.count)) + correction.previous)

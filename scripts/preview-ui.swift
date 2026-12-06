@@ -12,6 +12,18 @@ import HidwintUI
     func save(_ settings: AppSettings) { value = settings }
 }
 
+@MainActor final class PreviewStatistics: CorrectionStatisticsRepository {
+    var value = CorrectionStatistics(
+        counts: [
+            LanguagePair(from: "en", to: "ru"): 642, LanguagePair(from: "en", to: "be"): 257,
+            LanguagePair(from: "be", to: "pl"): 128, LanguagePair(from: "ru", to: "en"): 141,
+            LanguagePair(from: "ru", to: "be"): 77, LanguagePair(from: "pl", to: "ru"): 39,
+        ],
+        since: DateComponents(calendar: .current, year: 2026, month: 12, day: 1).date)
+    func load() -> CorrectionStatistics { value }
+    func save(_ statistics: CorrectionStatistics) { value = statistics }
+}
+
 @MainActor final class PreviewLayouts: KeyboardLayoutProviding, InputSourceSwitching {
     let availableLayouts = [
         ("com.apple.keylayout.ABC", "ABC", "a", "en"), ("com.apple.keylayout.PolishPro", "Polish – Pro", "a", "pl"),
@@ -93,12 +105,14 @@ MainActor.assumeIsolated {
     }
     settings.value.disabledLanguages = ["es"]
     let languagesVM = LanguagesViewModel(catalog: catalog, settings: settings, layoutProvider: layouts)
+    let statisticsVM = StatisticsViewModel(repository: PreviewStatistics())
     do {
         for dark in [true, false] {
             let suffix = dark ? "dark" : "light"
             try snapshot(HidwintViews.panel(panel), size: NSSize(width: 312, height: 412), dark: dark, to: output.appendingPathComponent("panel-\(suffix).png"))
-            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("settings-\(suffix).png"))
-            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM, showingLanguages: true), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("languages-\(suffix).png"))
+            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM, statistics: statisticsVM), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("settings-\(suffix).png"))
+            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM, statistics: statisticsVM, page: .languages), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("languages-\(suffix).png"))
+            try snapshot(HidwintViews.settings(settingsVM, languages: languagesVM, statistics: statisticsVM, page: .statistics), size: NSSize(width: 640, height: 460), dark: dark, to: output.appendingPathComponent("statistics-\(suffix).png"))
             try snapshot(HidwintViews.languageEditor(languagesVM, language: .belarusian), size: NSSize(width: 520, height: 560), dark: dark, to: output.appendingPathComponent("language-editor-\(suffix).png"))
         }
         permission.isTrusted = false

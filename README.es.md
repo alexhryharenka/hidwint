@@ -35,6 +35,10 @@ de menús que gira cada vez que cambia tu teclado.
   <img src="docs/screenshots/languages-dark.png" width="640" alt="Ventana de ajustes">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/statistics-dark.png" width="640" alt="Estadísticas de correcciones por dirección">
+</p>
+
 ## Funciones
 
 | | |
@@ -49,6 +53,7 @@ de menús que gira cada vez que cambia tu teclado.
 | **Distribución por app** | Terminal siempre en ABC, el mensajero siempre en bielorruso: la distribución se aplica cuando la app pasa al frente. |
 | **Nunca en…** | La autocorrección está desactivada por defecto en terminales, IDE y gestores de contraseñas; un interruptor añade la app actual. |
 | **Excepciones** | Palabras que nunca se deben corregir. Deshacer una corrección añade la palabra automáticamente. |
+| **Estadísticas** | Ajustes → Statistics muestra en qué dirección se corrigió el texto: `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Las correcciones deshechas no cuentan; solo se guardan contadores, nunca lo que escribes. |
 | **Seguro** | Ignora campos de contraseña (Secure Input), URL, cifras, siglas e identificadores con mayúsculas mezcladas. El portapapeles se restaura tras convertir una selección. |
 | **Discreto** | Sin icono en el Dock, sin red, sin analíticas. Se inicia al arrancar la sesión si quieres. |
 

@@ -35,6 +35,10 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
   <img src="docs/screenshots/languages-dark.png" width="640" alt="Einstellungsfenster">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/statistics-dark.png" width="640" alt="Korrekturstatistik nach Richtung">
+</p>
+
 ## Funktionen
 
 | | |
@@ -49,6 +53,7 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
 | **Layout pro App** | Terminal immer in ABC, der Messenger immer auf Belarussisch – das Layout wird gesetzt, sobald die App in den Vordergrund kommt. |
 | **Nie in …** | In Terminals, IDEs und Passwortmanagern ist die Autokorrektur standardmäßig aus; ein Schalter fügt die aktuelle App hinzu. |
 | **Ausnahmen** | Wörter, die nie korrigiert werden sollen. Das Rückgängigmachen einer Korrektur fügt das Wort automatisch hinzu. |
+| **Statistik** | Einstellungen → Statistics zeigt, in welche Richtung Text korrigiert wurde: `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Rückgängig gemachte Korrekturen zählen nicht; gespeichert werden nur Zähler, nie der getippte Text. |
 | **Sicher** | Ignoriert Passwortfelder (Secure Input), URLs, Ziffern, Abkürzungen und Bezeichner mit gemischter Schreibung. Die Zwischenablage wird nach dem Umwandeln einer Auswahl wiederhergestellt. |
 | **Unauffällig** | Kein Dock-Symbol, kein Netzwerk, keine Analyse. Startet auf Wunsch bei der Anmeldung. |
 

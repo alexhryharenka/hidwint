@@ -94,6 +94,19 @@ final class FakeSpellChecker: SpellChecking, PrefixChecking {
 }
 
 @MainActor
+final class InMemoryStatisticsRepository: CorrectionStatisticsRepository {
+    var statistics = CorrectionStatistics.empty
+
+    func load() -> CorrectionStatistics { statistics }
+    func save(_ statistics: CorrectionStatistics) { self.statistics = statistics }
+
+    /// `["en→ru": 2]`
+    var counts: [String: Int] {
+        Dictionary(uniqueKeysWithValues: statistics.counts.map { ("\($0.key.from)→\($0.key.to)", $0.value) })
+    }
+}
+
+@MainActor
 final class FakeSecureInput: SecureInputChecking {
     var isSecureInputActive = false
 }

@@ -8,6 +8,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - **Polish letters typed with ⌥** (`ą ę ł ś ż…` in Polish Pro) are part of the word: `dzięki` typed on the
   Russian layout is fixed, and double Shift converts such words back.
+- **Statistics** in Settings: the share of fixes in each direction (`EN → RU 50%`, `EN → BY 20%`…).
+  Undone fixes don't count; only counters are stored, never typed text.
 
 ## [0.2.0] – 2026-12-01
 

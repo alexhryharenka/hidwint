@@ -6,6 +6,7 @@ public final class ConvertSelectionUseCase {
     private let layouts: KeyboardLayoutProviding
     private let targetChooser: TargetLayoutChoosing
     private let switcher: InputSourceSwitching
+    private let recorder: CorrectionRecorder?
     private let detector = SourceLayoutDetector()
     private let converter = LayoutConverter()
 
@@ -14,13 +15,15 @@ public final class ConvertSelectionUseCase {
         replacer: SelectionReplacing,
         layouts: KeyboardLayoutProviding,
         targetChooser: TargetLayoutChoosing,
-        switcher: InputSourceSwitching
+        switcher: InputSourceSwitching,
+        recorder: CorrectionRecorder? = nil
     ) {
         self.reader = reader
         self.replacer = replacer
         self.layouts = layouts
         self.targetChooser = targetChooser
         self.switcher = switcher
+        self.recorder = recorder
     }
 
     /// - Returns: `false` when nothing is selected or the text cannot be converted.
@@ -38,6 +41,7 @@ public final class ConvertSelectionUseCase {
 
         await replacer.replaceSelection(with: converted)
         switcher.select(target.id)
+        recorder?.record(from: source, to: target)
         return true
     }
 }

@@ -35,6 +35,10 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
   <img src="docs/screenshots/languages-dark.png" width="640" alt="Fenêtre des réglages">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/statistics-dark.png" width="640" alt="Statistiques des corrections par sens">
+</p>
+
 ## Fonctionnalités
 
 | | |
@@ -49,6 +53,7 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
 | **Disposition par app** | Terminal toujours en ABC, la messagerie toujours en biélorusse : la disposition est appliquée quand l'app passe au premier plan. |
 | **Jamais dans…** | La correction automatique est désactivée par défaut dans les terminaux, les IDE et les gestionnaires de mots de passe ; un interrupteur ajoute l'app active. |
 | **Exceptions** | Les mots à ne jamais corriger. Annuler une correction ajoute le mot automatiquement. |
+| **Statistiques** | Réglages → Statistics montre dans quel sens le texte a été corrigé : `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Les corrections annulées ne comptent pas ; seuls des compteurs sont stockés, jamais ce que vous tapez. |
 | **Sûr** | Ignore les champs de mot de passe (Secure Input), les URL, les chiffres, les sigles et les identifiants à casse mixte. Le presse-papiers est restauré après la conversion d'une sélection. |
 | **Discret** | Pas d'icône dans le Dock, pas de réseau, pas de statistiques. Démarre à l'ouverture de session si vous le souhaitez. |
 

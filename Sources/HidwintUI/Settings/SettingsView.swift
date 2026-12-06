@@ -8,6 +8,7 @@ struct SettingsView: View {
         case languages = "Languages"
         case apps = "Apps"
         case exceptions = "Exceptions"
+        case statistics = "Statistics"
 
         var id: String { rawValue }
 
@@ -17,17 +18,23 @@ struct SettingsView: View {
             case .languages: return "globe"
             case .apps: return "square.grid.2x2"
             case .exceptions: return "text.badge.xmark"
+            case .statistics: return "chart.bar"
             }
         }
     }
 
     @ObservedObject var viewModel: SettingsViewModel
     let languages: LanguagesViewModel
+    let statistics: StatisticsViewModel
     @State private var page: Page
 
-    init(viewModel: SettingsViewModel, languages: LanguagesViewModel, page: Page = .general) {
+    init(
+        viewModel: SettingsViewModel, languages: LanguagesViewModel, statistics: StatisticsViewModel,
+        page: Page = .general
+    ) {
         self.viewModel = viewModel
         self.languages = languages
+        self.statistics = statistics
         _page = State(initialValue: page)
     }
 
@@ -97,6 +104,7 @@ struct SettingsView: View {
         case .languages: LanguagesSettingsView(viewModel: languages)
         case .apps: AppRulesSettingsView(viewModel: viewModel)
         case .exceptions: ExceptionsSettingsView(viewModel: viewModel)
+        case .statistics: StatisticsSettingsView(viewModel: statistics)
         }
     }
 }

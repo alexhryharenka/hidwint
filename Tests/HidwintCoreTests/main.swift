@@ -14,6 +14,7 @@ let suites: [any TestSuite.Type] = [
     KeyboardSessionCoordinatorTests.self,
     AutoSwitchUseCaseTests.self,
     LookBackTests.self,
+    CorrectionStatisticsTests.self,
     ContextTrackerTests.self,
     AppSettingsTests.self,
     LanguageTests.self,

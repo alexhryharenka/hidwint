@@ -9,6 +9,7 @@ import HidwintUI
 final class AppContainer {
     private let logger: Logging = OSLogger()
     private let settings: SettingsRepository
+    private let statistics: CorrectionStatisticsRepository
     private let inputSources: TISInputSourceService
     /// System layouts plus the user's layout → language assignments; what everything else reads.
     private let layouts: KeyboardLayoutProviding
@@ -23,6 +24,7 @@ final class AppContainer {
 
     init() {
         settings = UserDefaultsSettingsRepository(logger: logger)
+        statistics = UserDefaultsCorrectionStatisticsRepository(logger: logger)
         inputSources = TISInputSourceService(logger: logger)
         layouts = LanguageAssigningLayoutProvider(base: inputSources, settings: settings)
         languages = Self.makeLanguageCatalog(logger: logger)
@@ -30,12 +32,14 @@ final class AppContainer {
         keySource = CGEventTapKeySource(logger: logger)
         appObserver = WorkspaceAppObserver()
         coordinator = Self.makeCoordinator(
-            settings: settings, inputSources: inputSources, layouts: layouts, languages: languages, logger: logger)
+            settings: settings, inputSources: inputSources, layouts: layouts, languages: languages,
+            recorder: CorrectionRecorder(repository: statistics), logger: logger)
         settingsWindow = SettingsWindowController(
             viewModel: SettingsViewModel(
                 repository: settings, layoutProvider: layouts, appsProvider: WorkspaceRunningAppsProvider(),
                 permission: permission, loginItem: LoginItemService()),
-            languages: LanguagesViewModel(catalog: languages, settings: settings, layoutProvider: layouts))
+            languages: LanguagesViewModel(catalog: languages, settings: settings, layoutProvider: layouts),
+            statistics: StatisticsViewModel(repository: statistics))
     }
 
     func start() {
@@ -100,6 +104,7 @@ final class AppContainer {
         inputSources: TISInputSourceService,
         layouts: KeyboardLayoutProviding,
         languages: LanguageCatalog,
+        recorder: CorrectionRecorder,
         logger: Logging
     ) -> KeyboardSessionCoordinator {
         let keyboard = SyntheticKeyboard()
@@ -119,23 +124,23 @@ final class AppContainer {
             detector: makeLanguageDetector(spellChecker: spellChecker, profiles: languages),
             policy: makeCorrectionPolicy(secureInput: secureInput), lookBack: lookBack, context: context,
             typer: keyboard,
-            switcher: inputSources, settings: settings, logger: logger)
+            switcher: inputSources, settings: settings, logger: logger, recorder: recorder)
         let midWordSwitch = MidWordSwitchUseCase(
             buffer: buffer, layouts: layouts,
             detector: makePrefixDetector(prefixes: spellChecker, profiles: languages),
             policy: makeMidWordPolicy(secureInput: secureInput), lookBack: lookBack, context: context,
             typer: keyboard,
-            switcher: inputSources, settings: settings, logger: logger)
+            switcher: inputSources, settings: settings, logger: logger, recorder: recorder)
 
         return KeyboardSessionCoordinator(
             buffer: buffer,
             doubleShift: DoubleShiftDetector(),
             convertLastWord: ConvertLastWordUseCase(
                 buffer: buffer, layouts: layouts, targetChooser: targetChooser,
-                typer: keyboard, switcher: inputSources),
+                typer: keyboard, switcher: inputSources, recorder: recorder),
             convertSelection: ConvertSelectionUseCase(
                 reader: selectionReader, replacer: PasteboardSelectionReplacer(keyboard: keyboard),
-                layouts: layouts, targetChooser: targetChooser, switcher: inputSources),
+                layouts: layouts, targetChooser: targetChooser, switcher: inputSources, recorder: recorder),
             autoSwitch: autoSwitch,
             midWordSwitch: midWordSwitch,
             applyAppLayout: ApplyAppLayoutUseCase(settings: settings, layouts: layouts, switcher: inputSources),

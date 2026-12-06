@@ -43,6 +43,10 @@ that spins every time it switches your keyboard.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/statistics-dark.png" width="640" alt="Correction statistics by direction">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/language-editor-light.png" width="420" alt="Editing the rules of a language">
 </p>
 
@@ -66,6 +70,7 @@ that spins every time it switches your keyboard.
 | **Per-app layouts** | Terminal always in ABC, messenger always in Belarusian — the layout is applied when the app comes to the front. |
 | **Never in…** | Auto-correction is off by default in terminals, IDEs and password managers; one toggle adds the current app to the list. |
 | **Exceptions** | Words you never want corrected (`ok`, slang, product names). Undoing a correction adds one automatically. |
+| **Statistics** | Settings → Statistics shows which way your text was fixed: `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Undone fixes don't count; only counters are stored, never what you type. |
 | **Safe by design** | Ignores password fields (Secure Input), URLs, digits, abbreviations, mixed-case identifiers. The clipboard is restored after converting a selection. |
 | **Quiet** | No Dock icon, no network, no analytics. Starts at login if you want it to. |
 

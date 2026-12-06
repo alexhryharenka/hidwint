@@ -255,6 +255,22 @@ for apps with poor AX support (Chromium, Electron). The result is pasted with �
 clipboard is snapshotted and restored. Temporary pasteboard items are marked
 `org.nspasteboard.TransientType` so clipboard managers ignore them.
 
+### Letters typed with ⌥
+
+`KeyStroke` carries `isOption`, and layouts are read with their ⌥ layers, so `ę` in Polish Pro is ⌥e and
+the same key on Russian – PC prints `ў`. A ⌥ key is part of the word only when it prints one character
+(dead keys and ⌥+Backspace/arrows still end the word). The ⌥ layer never wins over plain keys: the reverse
+map prefers plain → Shift → ⌥ → ⌥Shift, a layout's script comes from plain keys only, and a candidate
+layout with no character for a typed ⌥ key is skipped.
+
+## 6a. Statistics
+
+Every fix is counted by language pair: `AutoSwitchUseCase`, `MidWordSwitchUseCase`, `ConvertLastWordUseCase`
+and `ConvertSelectionUseCase` call `CorrectionRecorder`, which maps the two layouts to languages and updates
+`CorrectionStatistics` through the `CorrectionStatisticsRepository` port (UserDefaults in Platform). Undo
+reverts the count; double Shift pressed again on the same word moves the fix instead of adding one. Only
+counters and the start date are stored — never words.
+
 ## 7. macOS integration
 
 | Concern | API | Adapter |

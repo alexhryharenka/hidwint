@@ -26,6 +26,7 @@ public final class MidWordSwitchUseCase {
     private let switcher: InputSourceSwitching
     private let settings: SettingsRepository
     private let logger: Logging
+    private let recorder: CorrectionRecorder?
     private let converter = LayoutConverter()
     private let resolver = LanguageLayoutResolver()
 
@@ -36,7 +37,7 @@ public final class MidWordSwitchUseCase {
     public init(
         buffer: WordBuffer, layouts: KeyboardLayoutProviding, detector: LanguageDetector, policy: MidWordPolicy,
         lookBack: ShortWordLookBack, context: ContextTracker, typer: KeystrokeTyping, switcher: InputSourceSwitching,
-        settings: SettingsRepository, logger: Logging
+        settings: SettingsRepository, logger: Logging, recorder: CorrectionRecorder? = nil
     ) {
         self.buffer = buffer
         self.layouts = layouts
@@ -48,6 +49,7 @@ public final class MidWordSwitchUseCase {
         self.switcher = switcher
         self.settings = settings
         self.logger = logger
+        self.recorder = recorder
     }
 
     /// Call after every key that extended the current word.
@@ -85,6 +87,7 @@ public final class MidWordSwitchUseCase {
         lastSwitch = Switch(
             strokes: word.strokes, source: source.id, target: target.layout.id, previous: run.original,
             previousTyped: run.typedText, previousConverted: run.convertedText)
+        recorder?.record(from: source, to: target.layout)
         logger.debug(
             "Switched mid-word \(source.id) → \(target.layout.id) after \(word.strokes.count) keys, \(run.count) before"
         )
@@ -110,6 +113,7 @@ public final class MidWordSwitchUseCase {
             change.previousConverted + converter.render(word.strokes, in: target) + word.trailing,
             with: change.previousTyped + original + word.trailing)
         switcher.select(source.id)
+        recorder?.revert(from: source, to: target)
         if !change.previous.isEmpty {
             buffer.replaceRecentWords(with: Array(buffer.recentWords.dropLast(change.previous.count)) + change.previous)
         }

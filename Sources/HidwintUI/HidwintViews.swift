@@ -9,12 +9,21 @@ public enum HidwintViews {
         NSHostingView(rootView: MenuBarPanel(viewModel: viewModel))
     }
 
+    /// Settings pages a preview can open on.
+    public enum SettingsPage { case general, languages, statistics }
+
     public static func settings(
-        _ viewModel: SettingsViewModel, languages: LanguagesViewModel, showingLanguages: Bool = false
+        _ viewModel: SettingsViewModel, languages: LanguagesViewModel, statistics: StatisticsViewModel,
+        page: SettingsPage = .general
     ) -> NSView {
-        NSHostingView(
-            rootView: SettingsView(
-                viewModel: viewModel, languages: languages, page: showingLanguages ? .languages : .general))
+        let shown: SettingsView.Page
+        switch page {
+        case .general: shown = .general
+        case .languages: shown = .languages
+        case .statistics: shown = .statistics
+        }
+        return NSHostingView(
+            rootView: SettingsView(viewModel: viewModel, languages: languages, statistics: statistics, page: shown))
     }
 
     public static func languageEditor(_ viewModel: LanguagesViewModel, language: Language) -> NSView {
