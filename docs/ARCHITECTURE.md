@@ -152,14 +152,14 @@ For a word,
 
 | Rule | Signal | Score |
 |---|---|---|
-| `SpellCheckRule` | macOS spellchecker accepts / rejects the word (en, pl, ru) | +1.0 / −0.7 |
+| `SpellCheckRule` | macOS spellchecker accepts / rejects the word (en, pl, ru); a stray symbol inside (`ус\`) makes it a non-word | +1.0 / −0.7 |
 | `UnknownWordRule` | language without a dictionary (Belarusian) and no marker vouches for the word | −0.3 |
-| `MarkerRule` | language markers: letters (`ў`, `ą`), sequences (`дз`, `шч`, `rz`), words, phrases; strong / medium / weak | up to +1.2 |
+| `MarkerRule` | language markers: letters (`ў`, `ą`), sequences (`дз`, `шч`, `rz`), words, phrases; strong / medium / weak. Letters and sequences don't count for an unvouched word against a dictionary word of the other script | up to +1.2 |
 | `ForbiddenLetterRule` | a letter that does not exist in the language (`и` in Belarusian, `і` in Russian, `ł` in English) | −1.5 |
 | `NoVowelRule` | 2+ letters without a vowel (`ghbdtn`, `шт`) | −0.8 |
 | `CommonWordRule` | very frequent short words (`in`, `a`, `і`, `w`, `не`) | +0.8 |
 | `ForeignWordRule` | the word is a known marker word of another language with the same script | −0.5 |
-| `ContextRule` | matches the language of the last few words | +0.3 |
+| `ContextRule` | matches the language of the last few words; for an unvouched word the other script gets the same bonus | +0.3 |
 
 Example — the keys `u ' n f`:
 
@@ -169,6 +169,13 @@ RussianWin    гэта   ru dictionary accepts it, but it is a
                      Belarusian marker word (ForeignWordRule) → medium
 Belarusian    гэта   strong Belarusian marker word           → high   ✔
 ```
+
+**Dictionary beats statistics.** Belarusian has no macOS dictionary, so its words are judged by markers and
+context. `WordVouching` calls a word *unvouched* when nothing confirms it: no dictionary, not a marker word,
+not a common word. Such a word can't keep a dictionary word of the other script out: `еўвфн` (`today` typed on
+the Belarusian layout) has the strong marker `еў`, and after Belarusian text `ьуьўкн` gets the context bonus,
+yet both become English. Between languages of the same script (Belarusian `такіх` vs Russian `таких`) markers
+and context still decide.
 
 `ForeignWordRule` only looks at languages competing for the current word, so a German marker word never
 penalises English unless a German layout is installed. The unit tests load the real preset files, so the
