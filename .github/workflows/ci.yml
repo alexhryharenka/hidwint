@@ -1,9 +1,8 @@
 name: CI
 
+# Manual only: free GitHub macOS arm64 runners did not pick up jobs for this repository.
+# Run it from the Actions tab → CI → Run workflow. Locally: scripts/build.sh all.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:

@@ -40,7 +40,6 @@ git commit -q -m "chore(Release): $VERSION" -- "$PLIST"
 git tag -a "v$VERSION" -m "Hidwint $VERSION"
 
 echo "✓ v$VERSION: $ZIP"
-echo "  Publish when ready — pushing the tag lets GitHub Actions build and publish the release:"
+echo "  Publish when ready:"
 echo "    git push origin main v$VERSION"
-echo "  Or publish this local build yourself:"
 echo "    gh release create v$VERSION '$ZIP' '$ZIP.sha256' --title 'Hidwint $VERSION' --notes-file '$NOTES'"
