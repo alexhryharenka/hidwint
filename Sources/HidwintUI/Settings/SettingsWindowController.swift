@@ -15,6 +15,11 @@ public final class SettingsWindowController {
         self.statistics = statistics
     }
 
+    /// Re-reads the settings while the window may be open (an exception added from the Services menu).
+    public func refresh() {
+        viewModel.refresh()
+    }
+
     public func show() {
         viewModel.refresh()
         languages.refresh()

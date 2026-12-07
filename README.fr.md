@@ -52,7 +52,7 @@ des menus qui tourne à chaque fois qu'il change votre clavier.
 | **Marqueurs du biélorusse** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… et une liste de mots typiques. macOS n'a pas de correcteur biélorusse : les marqueurs font le travail. |
 | **Disposition par app** | Terminal toujours en ABC, la messagerie toujours en biélorusse : la disposition est appliquée quand l'app passe au premier plan. |
 | **Jamais dans…** | La correction automatique est désactivée par défaut dans les terminaux, les IDE et les gestionnaires de mots de passe ; un interrupteur ajoute l'app active. |
-| **Exceptions** | Les mots à ne jamais corriger. Annuler une correction ajoute le mot automatiquement. |
+| **Exceptions** | Les mots à ne jamais corriger. Annuler une correction ajoute le mot automatiquement. Ou sélectionnez un mot dans n'importe quelle app → clic droit → **Services → Add to Hidwint Exceptions**. |
 | **Statistiques** | Réglages → Statistics montre dans quel sens le texte a été corrigé : `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Les corrections annulées ne comptent pas ; seuls des compteurs sont stockés, jamais ce que vous tapez. |
 | **Sûr** | Ignore les champs de mot de passe (Secure Input), les URL, les chiffres, les sigles et les identifiants à casse mixte. Le presse-papiers est restauré après la conversion d'une sélection. |
 | **Discret** | Pas d'icône dans le Dock, pas de réseau, pas de statistiques. Démarre à l'ouverture de session si vous le souhaitez. |

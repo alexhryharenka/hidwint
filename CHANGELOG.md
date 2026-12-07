@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Add to Hidwint Exceptions** in the Services menu: select a word in any app → right-click → Services.
+  Each selected word (up to 10) joins the exceptions list; a short notice under the menu-bar icon confirms it.
+
 ## [0.3.0] – 2026-12-06
 
 ### Added

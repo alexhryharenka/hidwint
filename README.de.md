@@ -52,7 +52,7 @@ Menüleiste, das sich jedes Mal dreht, wenn es deine Tastatur umschaltet.
 | **Belarussische Marker** | `ў`, `і`, `дз`, `дж`, `шч`, `аў`… und eine Liste typischer Wörter. macOS hat keine belarussische Rechtschreibprüfung, deshalb übernehmen das die Marker. |
 | **Layout pro App** | Terminal immer in ABC, der Messenger immer auf Belarussisch – das Layout wird gesetzt, sobald die App in den Vordergrund kommt. |
 | **Nie in …** | In Terminals, IDEs und Passwortmanagern ist die Autokorrektur standardmäßig aus; ein Schalter fügt die aktuelle App hinzu. |
-| **Ausnahmen** | Wörter, die nie korrigiert werden sollen. Das Rückgängigmachen einer Korrektur fügt das Wort automatisch hinzu. |
+| **Ausnahmen** | Wörter, die nie korrigiert werden sollen. Das Rückgängigmachen einer Korrektur fügt das Wort automatisch hinzu. Oder ein Wort in einer beliebigen App markieren → Rechtsklick → **Dienste → Add to Hidwint Exceptions**. |
 | **Statistik** | Einstellungen → Statistics zeigt, in welche Richtung Text korrigiert wurde: `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Rückgängig gemachte Korrekturen zählen nicht; gespeichert werden nur Zähler, nie der getippte Text. |
 | **Sicher** | Ignoriert Passwortfelder (Secure Input), URLs, Ziffern, Abkürzungen und Bezeichner mit gemischter Schreibung. Die Zwischenablage wird nach dem Umwandeln einer Auswahl wiederhergestellt. |
 | **Unauffällig** | Kein Dock-Symbol, kein Netzwerk, keine Analyse. Startet auf Wunsch bei der Anmeldung. |

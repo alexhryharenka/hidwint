@@ -10,6 +10,8 @@ public final class MenuBarController: NSObject {
     private let viewModel: MenuBarPanelViewModel
     private let settings: SettingsRepository
     private var spinTimer: Timer?
+    private let notice = NSPopover()
+    private var noticeTimer: Timer?
 
     public init(
         viewModel: MenuBarPanelViewModel,
@@ -50,6 +52,24 @@ public final class MenuBarController: NSObject {
             }
         }
     }
+
+    /// A short message under the icon that closes by itself ("Added to exceptions: вітаю").
+    public func showNotice(_ text: String) {
+        guard let button = statusItem.button else { return }
+        if popover.isShown { popover.performClose(nil) }
+        notice.behavior = .applicationDefined
+        notice.animates = true
+        notice.contentViewController = NSHostingController(
+            rootView: Text(text).font(.callout).padding(.horizontal, 14).padding(.vertical, 10)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 320))
+        notice.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        noticeTimer?.invalidate()
+        noticeTimer = Timer.scheduledTimer(withTimeInterval: Self.noticeDuration, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.notice.performClose(nil) }
+        }
+    }
+
+    private static let noticeDuration: TimeInterval = 2.5
 
     /// Re-draws the icon (dimmed when paused).
     public func updateIcon(rotation: CGFloat = 0) {

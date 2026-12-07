@@ -291,6 +291,7 @@ counters and the start date are stored — never words.
 | Front app | `NSWorkspace` notifications | `WorkspaceAppObserver` |
 | Settings | `UserDefaults`, JSON, tolerant decoding | `UserDefaultsSettingsRepository` |
 | Language rules | JSON files in Application Support | `FileLanguageProfilesRepository` |
+| Services menu | `NSServices` in `Info.plist`, `NSApp.servicesProvider` | `TextServiceProvider` → `AddExceptionsUseCase` |
 | Launch at login | `SMAppService` | `LoginItemService` |
 | Logs | `os.Logger` (never logs typed text) | `OSLogger` |
 

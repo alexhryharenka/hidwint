@@ -97,7 +97,7 @@ public final class SettingsViewModel: ObservableObject {
     }
 
     public func addException(_ word: String) {
-        let word = word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let word = AddExceptionsUseCase.normalized(word)
         guard !word.isEmpty else { return }
         update { settings in
             if !settings.autoSwitchExceptions.contains(word) { settings.autoSwitchExceptions.append(word) }

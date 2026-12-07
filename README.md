@@ -69,7 +69,7 @@ that spins every time it switches your keyboard.
 | **Close languages apart** | Not only Latin vs Cyrillic: **Belarusian vs Russian**, **Polish vs English**, **German QWERTZ vs ABC**. Belarusian has no macOS dictionary, so markers like `ў`, `дз`, `аў`, `гэта` do the job. |
 | **Per-app layouts** | Terminal always in ABC, messenger always in Belarusian — the layout is applied when the app comes to the front. |
 | **Never in…** | Auto-correction is off by default in terminals, IDEs and password managers; one toggle adds the current app to the list. |
-| **Exceptions** | Words you never want corrected (`ok`, slang, product names). Undoing a correction adds one automatically. |
+| **Exceptions** | Words you never want corrected (`ok`, slang, product names). Undoing a correction adds one automatically. Or select a word in any app → right-click → **Services → Add to Hidwint Exceptions**. |
 | **Statistics** | Settings → Statistics shows which way your text was fixed: `EN → RU 50%`, `EN → BY 20%`, `BY → PL 10%`. Undone fixes don't count; only counters are stored, never what you type. |
 | **Safe by design** | Ignores password fields (Secure Input), URLs, digits, abbreviations, mixed-case identifiers. The clipboard is restored after converting a selection. |
 | **Quiet** | No Dock icon, no network, no analytics. Starts at login if you want it to. |

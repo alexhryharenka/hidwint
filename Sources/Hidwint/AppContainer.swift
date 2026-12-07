@@ -20,6 +20,7 @@ final class AppContainer {
     private let coordinator: KeyboardSessionCoordinator
     private let settingsWindow: SettingsWindowController
     private var menuBar: MenuBarController?
+    private var textService: TextServiceProvider?
     private var permissionPollTimer: Timer?
 
     init() {
@@ -59,10 +60,46 @@ final class AppContainer {
             coordinator.handleAppActivated(bundleID: bundleID)
         }
         startKeyMonitoring()
+        startTextService()
     }
 
     func showSettings() {
         settingsWindow.show()
+    }
+
+    // MARK: - Services menu
+
+    /// "Add to Hidwint Exceptions" for text selected in any app.
+    private func startTextService() {
+        let addExceptions = AddExceptionsUseCase(settings: settings)
+        let service = TextServiceProvider { [weak self] text in
+            guard let self else { return }
+            let outcome = addExceptions.execute(text)
+            settingsWindow.refresh()
+            menuBar?.showNotice(Self.notice(for: outcome))
+            logger.info("Services menu: exceptions \(Self.logSummary(of: outcome))")
+        }
+        service.start()
+        textService = service
+    }
+
+    private static func notice(for outcome: AddExceptionsUseCase.Outcome) -> String {
+        switch outcome {
+        case .added(let words): "Added to exceptions: \(words.joined(separator: ", "))"
+        case .alreadyThere: "Already in exceptions"
+        case .nothingSelected: "Select a word first"
+        case .tooManyWords: "Select up to \(Tuning.maxExceptionsPerSelection) words"
+        }
+    }
+
+    /// Counts only: the words themselves are typed text and never logged.
+    private static func logSummary(of outcome: AddExceptionsUseCase.Outcome) -> String {
+        switch outcome {
+        case .added(let words): "added \(words.count)"
+        case .alreadyThere: "already there"
+        case .nothingSelected: "nothing selected"
+        case .tooManyWords(let count): "refused \(count) words"
+        }
     }
 
     // MARK: - Key monitoring

@@ -81,4 +81,6 @@ public enum Tuning {
     public static let lookBackMaxWords = 3
     /// Only words this short are judged by the word after them.
     public static let lookBackMaxLetters = 3
+    /// The most words one "Add to Hidwint Exceptions" may add; more is a selected paragraph, not a word.
+    public static let maxExceptionsPerSelection = 10
 }
