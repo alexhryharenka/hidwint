@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] – 2026-12-08
+
 ### Added
 - **Add to Hidwint Exceptions** in the Services menu: select a word in any app → right-click → Services.
   Each selected word (up to 10) joins the exceptions list; a short notice under the menu-bar icon confirms it.
@@ -53,6 +55,7 @@ Initial version, not published.
 - Double Shift converts the last word or the selected text to the other layout and switches the layout.
 - Default layout per app, menu-bar icon, settings window, Accessibility onboarding.
 
-[Unreleased]: https://github.com/alexhryharenka/hidwint/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/alexhryharenka/hidwint/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/alexhryharenka/hidwint/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/alexhryharenka/hidwint/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alexhryharenka/hidwint/releases/tag/v0.2.0
